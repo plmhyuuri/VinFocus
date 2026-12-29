@@ -46,3 +46,6 @@ worker/.wrangler/
 worker/.dev.vars
 
 test.html
+
+# RubberDuck indexer config (contains auth token)
+.rubberduck/

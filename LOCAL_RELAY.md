@@ -93,6 +93,40 @@ changes, update `TIMETABLE_RELAY_URL` in Vercel and redeploy.
 If you have a domain on Cloudflare, use a named tunnel instead for a stable
 hostname. The quick tunnel is enough for a personal experiment.
 
+### Auto-start at login
+
+On a systemd desktop, two user services can run both processes for you:
+
+- `~/.config/systemd/user/vinfocus-relay.service`
+- `~/.config/systemd/user/vinfocus-tunnel.service`
+
+Keep the key in `~/.config/vinfocus/relay.env` (mode `600`) with:
+
+```text
+RELAY_KEY=<your-key>
+RELAY_PORT=8787
+```
+
+Install and enable them with:
+
+```bash
+systemctl --user daemon-reload
+systemctl --user enable --now vinfocus-relay.service vinfocus-tunnel.service
+```
+
+Check them with `systemctl --user status vinfocus-relay.service
+vinfocus-tunnel.service`. Both restart automatically if they fail.
+
+Because a quick tunnel gets a new URL on every start, update
+`TIMETABLE_RELAY_URL` in Vercel and redeploy after each login or reboot. Print
+the current URL with:
+
+```bash
+journalctl --user -u vinfocus-tunnel.service --no-pager -o cat \
+  | grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' \
+  | tail -n 1
+```
+
 ## 4. Configure Vercel
 
 Set:

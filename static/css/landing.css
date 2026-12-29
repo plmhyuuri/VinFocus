@@ -80,7 +80,6 @@
 .perm_table,
 .perm_prompt,
 .about_mono,
-.status_strip,
 .hero_kbd,
 .nav_link,
 .nav_btn,
@@ -555,7 +554,7 @@ a {
     background: linear-gradient(to bottom, rgba(10, 14, 21, 0), var(--bg));
     pointer-events: none;
 }
-.hero_text, .hero_shot, .status_strip { position: relative; z-index: 1; }
+.hero_text, .hero_shot { position: relative; z-index: 1; }
 /* dark studio hero fades into the light page below */
 
 .hero_text {
@@ -686,37 +685,6 @@ a {
      height: auto;
      object-fit: contain;
  }
-
-/* status table — a full-width band under the laptop, aligned to its edges */
- .status_strip {
-     width: 100%;
-     max-width: 650px;
-     margin: 8px auto 0;
-     padding: 10px 24px;
-    border-top: 1px solid var(--hero-line);
-    border-bottom: 1px solid var(--hero-line);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 22px;
-    flex-wrap: wrap;
-    font-size: 0.78rem;
-    color: var(--hero-ink-3);
-}
-
-.status_item b {
-    color: var(--hero-ink);
-    font-weight: 700;
-}
-
-.status_prefix {
-    color: var(--hero-ink-3);
-    letter-spacing: 0.02em;
-}
-
-.status_sep {
-    color: var(--hero-ink-3);
-}
 
 /* ── Sections ── */
 
@@ -1213,13 +1181,6 @@ a {
          max-width: 100%;
          max-height: none;
      }
-
-    .status_strip {
-        max-width: 100%;
-        margin-top: 26px;
-        padding: 14px 16px;
-        gap: 14px;
-    }
 
     .btn {
         width: 100%;
