@@ -26,11 +26,12 @@ Students decide what to work on. VinFocus simply makes the information easier to
 
 | Shortcut | Action |
 |----------|--------|
-| `j` or `←` | Previous week |
-| `k` or `→` | Next week |
-| `g` | Focus week input |
-| `d` | Toggle unfinished filter |
-| `f` | Toggle unknown filter |
+| `/` | Focus search (Work view) |
+| `?` | Show keyboard shortcuts |
+| `h` | Toggle hide completed (Work view) |
+| `j` or `←` | Previous week (Work view) |
+| `k` or `→` | Next week (Work view) |
+| `g` | Focus week input (Work view) |
 
 ## Features
 
@@ -40,17 +41,17 @@ Students decide what to work on. VinFocus simply makes the information easier to
 - Instant search within the currently loaded course and week (title, module, type, or course)
 
 ### Productivity
-- Unfinished filter — filter items to only those explicitly tracked as incomplete by Canvas
-- Unknown filter — filter items that have no completion tracking (Canvas doesn't report completion status)
+- Hide completed filter — hide items completed in Canvas or marked done manually; unknown/untracked items stay visible
 - Semester progress dashboard — per-week item counts, completion stats, type breakdowns, and a visual progress bar
 - Item importance — items matching keywords like `HKII`, `HKI`, `HK1`, `HK2`, `HS1`, `HS2`, `HS3`, `cuối năm`, `học kỳ 1/2`, `hệ số 1/2/3` are visually highlighted as important
 - Manual completion override — mark any item as done even without Canvas tracking; stored in browser localStorage with undo support
 - Course progress bars — each course pill shows completion percentage
 
 ### Customization
-- Dark/light theme toggle
+- Auto/light/dark theme — Auto follows your system preference live
 - Subject labels — rename-only (no color customization)
 - Bilingual UI (English/Vietnamese)
+- Backup & restore — export and import timetable, manual completions, subject labels, theme, and language as JSON (Canvas API tokens are never included)
 
 ### Timetable
 - Weekly timetable grid with Monday–Friday periods

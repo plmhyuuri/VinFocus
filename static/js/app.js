@@ -1,8 +1,8 @@
 let itemList = document.getElementById("item_list");
 const searchInput = document.getElementById("search_input");
 const coursePills = document.getElementById("course_pills");
-const unfinishedOnly = document.getElementById("unfinished_only");
-const unknownOnly = document.getElementById("unknown_only");
+const hideCompleted = document.getElementById("hide_completed");
+const hideCompletedLabel = document.getElementById("hide_completed_label");
 const hubTitle = document.getElementById("hub_title");
 let prevWeekBtn = document.getElementById("prev_week");
 let nextWeekBtn = document.getElementById("next_week");
@@ -239,19 +239,21 @@ const TRANSLATIONS = {
     aboutFeature1: "Browse your active Canvas courses.",
     aboutFeature2: "Navigate between weeks to view related modules and resources.",
     aboutFeature3: "Search items in the current week by title, module, type, or course.",
-    aboutFeature4: "Filter unfinished items based on Canvas completion status.",
+    aboutFeature4: "Hide completed items, including manual completion overrides.",
     aboutFeature5: "View and manage your weekly timetable.",
     aboutFeature6: "Switch between English and Vietnamese.",
-    aboutFeature7: "Toggle between dark and light themes.",
+    aboutFeature7: "Choose between auto, light, and dark themes.",
     aboutFeature8: "For modules that don't have a week number, go to Week 0.",
+    aboutFeature9: "Back up timetable, completions, labels, theme, and language as JSON (API token excluded).",
     aboutShortcutsTitle: "Keyboard shortcuts",
     aboutKeysHeader: "Keys",
     aboutFunctionHeader: "Function",
-    aboutShortcut1: "Toggle unfinished",
-    aboutShortcut2: "Toggle unknown",
-    aboutShortcut3: "Previous / next week",
+    aboutShortcut1: "Focus search",
+    aboutShortcut2: "Show keyboard shortcuts",
+    aboutShortcut3: "Toggle hide completed",
     aboutShortcut4: "Previous / next week",
-    aboutShortcut5: "Jump to week",
+    aboutShortcut5: "Previous / next week",
+    aboutShortcut6: "Jump to week",
     aboutThanks: "Thanks for using VinFocus.",
     aboutTetoCaption: "almost any website will eventually have a mysterious mascot.\nthis one's ours.",
     aboutBlessing: "$ vinfocus --good-luck\n\ngood luck this semester.\n\nhope this little project saves you\na few clicks every day.\n\n(>ω<)ﾉ - fatass teto",
@@ -271,8 +273,12 @@ const TRANSLATIONS = {
     week: "Week",
     general: "Unassigned Modules",
     searchPlaceholder: "Search items",
-    unfinishedLabel: "Unfinished",
-    unknownLabel: "Unknown",
+    hideCompletedLabel: "Hide completed",
+    themeModeAuto: "Auto",
+    themeModeLight: "Light",
+    themeModeDark: "Dark",
+    themeToggleLabel: "Theme: {mode} (click to change)",
+    modalClose: "Close",
     tagline: "Canvas information hub - browse courses, weeks, and resources.",
     timetableTitle: "Weekly Timetable",
     timetableNote: "Manual schedule stored locally in this app.",
@@ -338,6 +344,19 @@ const TRANSLATIONS = {
     settingsFeedback: "Send Feedback",
     settingsSplitView: "Split View",
     settingsSplitViewDesc: "Compare two courses side by side",
+    settingsData: "Data",
+    settingsExport: "Export backup",
+    settingsExportDesc: "Download timetable, completions, labels, theme and language",
+    settingsImport: "Import backup",
+    settingsImportDesc: "Restore local data from a VinFocus JSON backup",
+    settingsDataNote: "Your Canvas API token is never included in backups.",
+    backupExported: "Backup downloaded.",
+    backupExportError: "Could not create the backup file.",
+    backupImportConfirm: "Replace your current timetable, manual completions, subject labels, theme, and language with this backup?",
+    backupImportSuccess: "Backup imported.",
+    backupInvalid: "This file is not a valid VinFocus backup.",
+    backupReadError: "Could not read the backup file.",
+    backupVersionUnsupported: "This backup version is not supported.",
     subjectLabelsTitle: "Custom Subject Labels",
     subjectLabelsDesc: "Set custom labels for subject codes. These override the default names and persist across language changes. Leave a field empty to use the default.",
     subjectLabelsReset: "Reset",
@@ -489,19 +508,21 @@ const TRANSLATIONS = {
     aboutFeature1: "Duyệt các khóa học Canvas đang hoạt động của bạn.",
     aboutFeature2: "Điều hướng giữa các tuần để xem module và tài nguyên liên quan.",
     aboutFeature3: "Tìm kiếm mục trong tuần hiện tại theo tiêu đề, module, loại hoặc khóa học.",
-    aboutFeature4: "Lọc các mục chưa hoàn thành dựa trên trạng thái hoàn thành của Canvas.",
+    aboutFeature4: "Ẩn các mục đã hoàn thành, bao gồm cả đánh dấu thủ công.",
     aboutFeature5: "Xem và quản lý thời khóa biểu hàng tuần của bạn.",
     aboutFeature6: "Chuyển đổi giữa Tiếng Anh và Tiếng Việt.",
-    aboutFeature7: "Chuyển đổi giữa chủ đề tối và sáng.",
+    aboutFeature7: "Chọn giao diện tự động, sáng hoặc tối.",
     aboutFeature8: "Đối với các học phần chung không có số tuần, hãy chuyển đến Tuần 0.",
+    aboutFeature9: "Sao lưu thời khóa biểu, mục đã đánh dấu, nhãn môn, giao diện và ngôn ngữ dưới dạng JSON (không gồm mã API).",
     aboutShortcutsTitle: "Phím tắt",
     aboutKeysHeader: "Phím",
     aboutFunctionHeader: "Chức năng",
-    aboutShortcut1: "Bật/tắt Chưa Hoàn Thành",
-    aboutShortcut2: "Bật/tắt Chưa rõ",
-    aboutShortcut3: "Tuần trước / tiếp theo",
+    aboutShortcut1: "Tìm kiếm",
+    aboutShortcut2: "Hiện phím tắt",
+    aboutShortcut3: "Bật/tắt ẩn đã hoàn thành",
     aboutShortcut4: "Tuần trước / tiếp theo",
-    aboutShortcut5: "Nhảy đến tuần",
+    aboutShortcut5: "Tuần trước / tiếp theo",
+    aboutShortcut6: "Nhảy đến tuần",
     aboutThanks: "Cảm ơn bạn đã sử dụng VinFocus.",
     aboutTetoCaption: "bạn đã cuộn đến cuối trang. tuy nhiên, con Teto này đã ở đây từ trước, dù hình dạng của nó trông như vừa thua một trận với định luật vật lý.",
     aboutBlessing: "$ vinfocus --good-luck\n\nchúc bạn may mắn trong học kỳ này.\n\nhy vọng dự án nhỏ này giúp bạn\ntiết kiệm vài cú click mỗi ngày.\n\n(>ω<)ﾉ - fatass teto",
@@ -521,8 +542,12 @@ const TRANSLATIONS = {
     week: "Tuần",
     general: "Học phần chưa phân tuần",
     searchPlaceholder: "Tìm kiếm mục",
-    unfinishedLabel: "Chưa Hoàn Thành",
-    unknownLabel: "Chưa rõ",
+    hideCompletedLabel: "Ẩn đã hoàn thành",
+    themeModeAuto: "Tự động",
+    themeModeLight: "Sáng",
+    themeModeDark: "Tối",
+    themeToggleLabel: "Giao diện: {mode} (bấm để đổi)",
+    modalClose: "Đóng",
     tagline: "Trung tâm thông tin Canvas - duyệt khóa học, tuần và tài nguyên.",
     timetableTitle: "Thời Khóa Biểu Tuần",
     timetableNote: "Lịch học được lưu cục bộ trong ứng dụng này.",
@@ -588,6 +613,19 @@ const TRANSLATIONS = {
     settingsFeedback: "Gửi Phản Hồi",
     settingsSplitView: "Chia đôi màn hình",
     settingsSplitViewDesc: "So sánh hai khóa học cạnh nhau",
+    settingsData: "Dữ liệu",
+    settingsExport: "Xuất bản sao lưu",
+    settingsExportDesc: "Tải xuống thời khóa biểu, mục đã đánh dấu, nhãn môn, giao diện và ngôn ngữ",
+    settingsImport: "Nhập bản sao lưu",
+    settingsImportDesc: "Khôi phục dữ liệu cục bộ từ bản sao lưu JSON của VinFocus",
+    settingsDataNote: "Mã API Canvas không bao giờ được đưa vào bản sao lưu.",
+    backupExported: "Đã tải xuống bản sao lưu.",
+    backupExportError: "Không thể tạo tệp sao lưu.",
+    backupImportConfirm: "Thay thế thời khóa biểu, mục đã đánh dấu, nhãn môn, giao diện và ngôn ngữ hiện tại bằng bản sao lưu này?",
+    backupImportSuccess: "Đã nhập bản sao lưu.",
+    backupInvalid: "Tệp này không phải bản sao lưu VinFocus hợp lệ.",
+    backupReadError: "Không thể đọc tệp sao lưu.",
+    backupVersionUnsupported: "Phiên bản sao lưu này chưa được hỗ trợ.",
     subjectLabelsTitle: "Nhãn Môn Học Tùy Chỉnh",
     subjectLabelsDesc: "Đặt nhãn tùy chỉnh cho mã môn học. Các nhãn này ghi đè tên mặc định và duy trì khi chuyển ngôn ngữ. Để trống để dùng nhãn mặc định.",
     subjectLabelsReset: "Đặt Lại",
@@ -960,11 +998,11 @@ const TYPE_LABELS = {
 // ── Split View Slot System ──────────────────────────────────────
 // Split view splits the item-list region into two side-by-side columns
 // (panels A and B). The course-pill bar, search box, hub title, and the
-// Unfinished/Unknown filter toggles remain SHARED (single DOM, above/beside
-// the panels). Each column keeps independent state: selected course, current
+// Hide completed filter toggle remain SHARED (single DOM, above/beside the
+// panels). Each column keeps independent state: selected course, current
 // week, loaded items, available weeks, requested overview, and its own
 // filter state (though the filter STATE is private per column, the shared
-// toggles mirror whichever column is currently active).
+// toggle mirrors whichever column is currently active).
 //
 // When split view is disabled, slot "a" is always active and the globals
 // point directly to its state.
@@ -977,11 +1015,10 @@ let _splitViewStructured = false;
 // them through saveSlotState/restoreSlotState against the globals below.
 const _slotState = { a: {}, b: {} };
 
-// Per-slot boolean filter state (independent even though the toggles are shared)
+// Per-slot boolean filter state (independent even though the toggle is shared)
 function slotFilterState(slot) {
   const s = _slotState[slot];
-  if (s.unfinished === undefined) s.unfinished = false;
-  if (s.unknown === undefined) s.unknown = false;
+  if (s.hideCompleted === undefined) s.hideCompleted = false;
   return s;
 }
 
@@ -1000,24 +1037,16 @@ function syncActiveDomRefs() {
   }
 }
 
-// Mirror the active column's private filter state onto the shared toggles.
+// Mirror the active column's private filter state onto the shared toggle.
 function syncFilterCheckboxes() {
   const s = slotFilterState(activeSlot);
-  if (unfinishedOnly) unfinishedOnly.checked = !!s.unfinished;
-  if (unknownOnly) unknownOnly.checked = !!s.unknown;
+  if (hideCompleted) hideCompleted.checked = !!s.hideCompleted;
 }
 
-// Persist the (shared) checkbox states into the active column's private state.
+// Persist the (shared) checkbox state into the active column's private state.
 function commitFilterState() {
   const s = slotFilterState(activeSlot);
-  s.unfinished = unfinishedOnly.checked;
-  s.unknown = unknownOnly.checked;
-}
-
-// Whether the current slot's cache is the "unfinished" scoped one.
-function getActiveFilterBools() {
-  const s = slotFilterState(activeSlot);
-  return { unfinished: !!s.unfinished, unknown: !!s.unknown };
+  s.hideCompleted = !!hideCompleted.checked;
 }
 
 // The slot that owns the current interaction. Outside split view there is
@@ -1057,8 +1086,7 @@ function slotLoadContext(slot) {
       selectedCourseId,
       currentWeek,
       availableWeeks,
-      unfinished: !!unfinishedOnly.checked,
-      unknown: !!unknownOnly.checked,
+      hideCompleted: !!hideCompleted.checked,
     };
   }
   const s = ensureSlotState(slot);
@@ -1066,8 +1094,7 @@ function slotLoadContext(slot) {
     selectedCourseId: s.selectedCourseId,
     currentWeek: s.currentWeek,
     availableWeeks: s.availableWeeks || [],
-    unfinished: !!s.unfinished,
-    unknown: !!s.unknown,
+    hideCompleted: !!s.hideCompleted,
   };
 }
 
@@ -1159,8 +1186,7 @@ function enableSplitView() {
     _slotState.b.items = [];
     _slotState.b.availableWeeks = [];
     _slotState.b.overviewData = null;
-    _slotState.b.unfinished = false;
-    _slotState.b.unknown = false;
+    _slotState.b.hideCompleted = false;
   }
 
   hubContent.classList.add("hub_content_split");
@@ -1728,8 +1754,7 @@ function showSkeletonLoading(slot = currentSlot()) {
 }
 
 function setFiltersEnabled(enabled) {
-  if (unfinishedOnly) unfinishedOnly.disabled = !enabled;
-  if (unknownOnly) unknownOnly.disabled = !enabled;
+  if (hideCompleted) hideCompleted.disabled = !enabled;
 }
 
 function itemMatchesSearch(item, query) {
@@ -2022,7 +2047,11 @@ function createItemRow(item) {
         "Mark as done",
         () => {
           saveManualCompletion(key, true);
-          renderBadgeGroup(true);
+          if (hideCompleted && hideCompleted.checked) {
+            renderItems();
+          } else {
+            renderBadgeGroup(true);
+          }
           updateHubTitle();
           refreshOverviewFromState();
         }
@@ -2049,8 +2078,8 @@ function renderItems(slot = currentSlot(), itemData = null) {
   // is active; otherwise its skeleton stays until the user clicks the panel.
   const data = itemData != null ? itemData : (slot === activeSlot ? items : (s.items || []));
   const filters = slot === activeSlot
-    ? { unfinished: !!unfinishedOnly.checked, unknown: !!unknownOnly.checked }
-    : { unfinished: !!s.unfinished, unknown: !!s.unknown };
+    ? { hideCompleted: !!hideCompleted.checked }
+    : { hideCompleted: !!s.hideCompleted };
   const overview = slot === activeSlot && overviewData ? overviewData : s.overviewData;
   const searchQuery = searchInput.value.trim().toLowerCase();
 
@@ -2061,10 +2090,8 @@ function renderItems(slot = currentSlot(), itemData = null) {
   }
 
   let scopedItems = data;
-  if (filters.unfinished) {
+  if (filters.hideCompleted) {
     scopedItems = data.filter((item) => completionMap.get(item) !== true);
-  } else if (filters.unknown) {
-    scopedItems = data.filter((item) => item.completed === null && !isManuallyCompleted(item));
   }
   const visibleItems = scopedItems.filter((item) => itemMatchesSearch(item, searchQuery));
 
@@ -2395,17 +2422,11 @@ let _initialLoadBustCache = true;
 function updateHubTitle() {
   const course = courses.find((entry) => entry.id === selectedCourseId);
   const courseLabel = course ? courseShortLabel(course) : "Course";
-  let itemCount = items.length;
-  let scope;
-  if (unfinishedOnly.checked) {
-    itemCount = items.filter((item) => getEffectiveCompletion(item) !== true).length;
-    scope = t("unfinished");
-  } else if (unknownOnly.checked) {
-    itemCount = items.filter((item) => item.completed === null && !isManuallyCompleted(item)).length;
-    scope = t("unknown");
-  } else {
-    scope = `${itemCount} ${t("items")}`;
-  }
+  const hideDone = hideCompleted && hideCompleted.checked;
+  const itemCount = hideDone
+    ? items.filter((item) => getEffectiveCompletion(item) !== true).length
+    : items.length;
+  const scope = `${itemCount} ${t("items")}`;
   const weekLabel = currentWeek === 0 ? t("general") : `${t("week")} ${currentWeek}`;
   hubTitle.textContent = `${courseLabel} · ${weekLabel} · ${scope}`;
 }
@@ -4120,9 +4141,7 @@ function renderWorkView() {
     if (weekLabel && weekLabel.childNodes[0]) weekLabel.childNodes[0].textContent = `${t("week")} `;
   }
   searchInput.placeholder = t("searchPlaceholder");
-  const filterToggleSpans = document.querySelectorAll(".filter_toggle span");
-  if (filterToggleSpans[0]) filterToggleSpans[0].textContent = t("unfinishedLabel");
-  if (filterToggleSpans[1]) filterToggleSpans[1].textContent = t("unknownLabel");
+  if (hideCompletedLabel) hideCompletedLabel.textContent = t("hideCompletedLabel");
 }
 
 function renderTimetableView() {
@@ -4186,6 +4205,8 @@ function renderAll() {
   if (aboutFeature7) aboutFeature7.textContent = t("aboutFeature7");
   const aboutFeature8 = document.getElementById("about_feature_8");
   if (aboutFeature8) aboutFeature8.textContent = t("aboutFeature8");
+  const aboutFeature9 = document.getElementById("about_feature_9");
+  if (aboutFeature9) aboutFeature9.textContent = t("aboutFeature9");
   const aboutShortcutsTitle = document.getElementById("about_shortcuts_title");
   if (aboutShortcutsTitle) aboutShortcutsTitle.textContent = t("aboutShortcutsTitle");
   const aboutKeysHeader = document.getElementById("about_keys_header");
@@ -4202,6 +4223,8 @@ function renderAll() {
   if (aboutShortcut4) aboutShortcut4.textContent = t("aboutShortcut4");
   const aboutShortcut5 = document.getElementById("about_shortcut_5");
   if (aboutShortcut5) aboutShortcut5.textContent = t("aboutShortcut5");
+  const aboutShortcut6 = document.getElementById("about_shortcut_6");
+  if (aboutShortcut6) aboutShortcut6.textContent = t("aboutShortcut6");
   const aboutThanks = document.getElementById("about_thanks");
   if (aboutThanks) aboutThanks.textContent = t("aboutThanks");
   const aboutTetoCaption = document.getElementById("about_teto_caption");
@@ -4228,6 +4251,7 @@ function renderAll() {
   if (footerFeedback) footerFeedback.textContent = t("footerFeedback");
   const footerCopyright = document.getElementById("footer_copyright");
   if (footerCopyright) footerCopyright.textContent = t("footerCopyright");
+  applyTheme();
   updateColumnHeaders();
 }
 
@@ -4400,17 +4424,24 @@ document.addEventListener("keydown", (event) => {
 
   if (event.ctrlKey || event.metaKey || event.altKey) return;
 
-  // Work-view shortcuts must not leak into Timetable / Resources / About.
-  const activeView = document.querySelector(".app_view_active");
-  if (!activeView || activeView.id !== "work_view") return;
-
-  // Don't navigate weeks if the intro overlay is open
+  // Don't trigger shortcuts while the intro overlay is open
   const overlay = document.getElementById("intro_overlay");
   if (overlay && !overlay.hidden) return;
 
   // Don't trigger shortcuts while any modal/dialog is open
   const openModals = document.querySelectorAll(".token_settings_modal:not([hidden]), .timetable_mobile_modal, .token_warning:not([hidden])");
   if (openModals.length > 0) return;
+
+  // Shortcut help is available from every view.
+  if (event.key === "?") {
+    event.preventDefault();
+    openShortcutHelp();
+    return;
+  }
+
+  // Work-view shortcuts must not leak into Timetable / Resources / About.
+  const activeView = document.querySelector(".app_view_active");
+  if (!activeView || activeView.id !== "work_view") return;
 
   if (event.key === "ArrowLeft" || event.key === "j") {
     event.preventDefault();
@@ -4424,27 +4455,18 @@ document.addEventListener("keydown", (event) => {
       weekInput.focus();
       weekInput.select();
     }
-  } else if (event.key === "d") {
+  } else if (event.key === "/") {
     event.preventDefault();
-    unfinishedOnly.checked = !unfinishedOnly.checked;
-    if (unfinishedOnly.checked) unknownOnly.checked = false;
-    applyFilterChange();
-  } else if (event.key === "f") {
+    searchInput.focus();
+    searchInput.select();
+  } else if (event.key === "h") {
     event.preventDefault();
-    unknownOnly.checked = !unknownOnly.checked;
-    if (unknownOnly.checked) unfinishedOnly.checked = false;
+    hideCompleted.checked = !hideCompleted.checked;
     applyFilterChange();
   }
 });
 
-unfinishedOnly.addEventListener("click", () => {
-  if (unfinishedOnly.checked) unknownOnly.checked = false;
-  applyFilterChange();
-});
-unknownOnly.addEventListener("click", () => {
-  if (unknownOnly.checked) unfinishedOnly.checked = false;
-  applyFilterChange();
-});
+hideCompleted.addEventListener("change", applyFilterChange);
 
 // Search input management
 function updateSearchWrapperClass() {
@@ -4572,23 +4594,69 @@ languageToggle.addEventListener("click", () => {
 searchInput.value = "";
 updateSearchWrapperClass();
 
-function applyTheme(theme) {
-  const isLight = theme === "light";
-  document.documentElement.dataset.theme = isLight ? "light" : "dark";
+const THEME_MODES = ["auto", "light", "dark"];
+const systemThemeMedia = typeof window.matchMedia === "function"
+  ? window.matchMedia("(prefers-color-scheme: light)")
+  : null;
+let currentThemeMode = "auto";
+
+function normalizeThemeMode(mode) {
+  return THEME_MODES.includes(mode) ? mode : "auto";
+}
+
+function resolveThemeMode(mode) {
+  if (mode === "light" || mode === "dark") return mode;
+  return systemThemeMedia && systemThemeMedia.matches ? "light" : "dark";
+}
+
+function updateThemeToggleLabel() {
+  if (!themeToggle) return;
+  const modeKey = currentThemeMode === "light"
+    ? "themeModeLight"
+    : currentThemeMode === "dark"
+      ? "themeModeDark"
+      : "themeModeAuto";
+  const label = t("themeToggleLabel").replace("{mode}", t(modeKey));
+  themeToggle.setAttribute("aria-label", label);
+  themeToggle.title = label;
+}
+
+function applyTheme(mode = currentThemeMode) {
+  currentThemeMode = normalizeThemeMode(mode);
+  const resolved = resolveThemeMode(currentThemeMode);
+  const isLight = resolved === "light";
+  document.documentElement.setAttribute("data-theme-mode", currentThemeMode);
+  document.documentElement.dataset.theme = resolved;
   document.body.classList.toggle("light", isLight);
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = isLight ? "#f5f5f5" : "#0d0d0d";
+  updateThemeToggleLabel();
+}
+
+function setThemeMode(mode, persist = true) {
+  const normalized = normalizeThemeMode(mode);
+  if (persist) storageSet("theme", normalized);
+  applyTheme(normalized);
 }
 
 function toggleTheme() {
-  const isLight = document.body.classList.contains("light");
-  const newTheme = isLight ? "dark" : "light";
-  storageSet("theme", newTheme);
-  applyTheme(newTheme);
+  const currentIndex = Math.max(0, THEME_MODES.indexOf(currentThemeMode));
+  const nextMode = THEME_MODES[(currentIndex + 1) % THEME_MODES.length];
+  setThemeMode(nextMode, true);
 }
 
-const savedTheme = storageGet("theme") || "dark";
-applyTheme(savedTheme);
+if (systemThemeMedia) {
+  const onSystemThemeChange = () => {
+    if (currentThemeMode === "auto") applyTheme("auto");
+  };
+  if (typeof systemThemeMedia.addEventListener === "function") {
+    systemThemeMedia.addEventListener("change", onSystemThemeChange);
+  } else if (typeof systemThemeMedia.addListener === "function") {
+    systemThemeMedia.addListener(onSystemThemeChange);
+  }
+}
+
+setThemeMode(storageGet("theme"), false);
 
 themeToggle.addEventListener("click", toggleTheme);
 
@@ -5081,10 +5149,69 @@ function addModalCloseButton(content, onClose) {
   const closeBtn = document.createElement("button");
   closeBtn.type = "button";
   closeBtn.className = "intro_close_btn";
-  closeBtn.setAttribute("aria-label", "Close");
+  closeBtn.setAttribute("aria-label", t("modalClose"));
   closeBtn.textContent = "✕";
   closeBtn.addEventListener("click", onClose);
   content.appendChild(closeBtn);
+}
+
+// Compact keyboard-shortcut help, opened with "?".
+function openShortcutHelp() {
+  if (document.getElementById("shortcut_help_modal")) return;
+
+  const modal = document.createElement("div");
+  modal.id = "shortcut_help_modal";
+  modal.className = "token_settings_modal";
+  prepareModal(modal);
+
+  const content = document.createElement("div");
+  content.className = "token_settings_content shortcut_help_content";
+
+  const header = document.createElement("div");
+  header.className = "settings_header";
+  const title = document.createElement("h2");
+  title.id = "shortcut_help_title";
+  title.textContent = t("aboutShortcutsTitle");
+  modal.setAttribute("aria-labelledby", "shortcut_help_title");
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.className = "settings_header_close";
+  closeBtn.setAttribute("aria-label", t("modalClose"));
+  closeBtn.textContent = "✕";
+  closeBtn.addEventListener("click", () => removeModal(modal));
+  header.append(title, closeBtn);
+  content.appendChild(header);
+
+  const table = document.createElement("table");
+  table.className = "shortcut_help_table";
+  const body = document.createElement("tbody");
+  const rows = [
+    ["<kbd>/</kbd>", "aboutShortcut1"],
+    ["<kbd>?</kbd>", "aboutShortcut2"],
+    ["<kbd>h</kbd>", "aboutShortcut3"],
+    ["<kbd>j</kbd> / <kbd>k</kbd>", "aboutShortcut4"],
+    ["<kbd>←</kbd> / <kbd>→</kbd>", "aboutShortcut5"],
+    ["<kbd>g</kbd>", "aboutShortcut6"],
+  ];
+  rows.forEach(([keysHTML, labelKey]) => {
+    const tr = document.createElement("tr");
+    const keysCell = document.createElement("td");
+    keysCell.innerHTML = keysHTML;
+    const labelCell = document.createElement("td");
+    labelCell.textContent = t(labelKey);
+    tr.append(keysCell, labelCell);
+    body.appendChild(tr);
+  });
+  table.appendChild(body);
+  content.appendChild(table);
+
+  modal.appendChild(content);
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) removeModal(modal);
+  });
+
+  document.body.appendChild(modal);
+  setTimeout(() => modal.focus(), 0);
 }
 
 async function getCsrfToken() {
@@ -5211,6 +5338,175 @@ function openTermsModal() {
 
 // ── Settings Menu Modal ────────────────────────────────────────
 
+let pendingSettingsStatus = null;
+
+function isBackupPlainObject(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function isSafeBackupKey(key) {
+  return typeof key === "string"
+    && key.length > 0
+    && key.length <= 200
+    && key !== "__proto__"
+    && key !== "constructor"
+    && key !== "prototype";
+}
+
+function sanitizeBackupTimetable(raw) {
+  if (!isBackupPlainObject(raw)) throw new Error(t("backupInvalid"));
+  const validPeriods = new Set(TIMETABLE_PERIODS.map((p) => p.key));
+  const cleaned = {};
+  for (const day of TIMETABLE_DAYS) {
+    const entries = raw[day.key];
+    if (entries === undefined) {
+      cleaned[day.key] = [];
+      continue;
+    }
+    if (!Array.isArray(entries)) throw new Error(t("backupInvalid"));
+    cleaned[day.key] = entries.map((entry) => {
+      if (!isBackupPlainObject(entry) || typeof entry.period !== "string") {
+        throw new Error(t("backupInvalid"));
+      }
+      if (!validPeriods.has(entry.period)) throw new Error(t("backupInvalid"));
+      const out = { period: entry.period };
+      if (entry.subject !== undefined) {
+        if (typeof entry.subject !== "string") throw new Error(t("backupInvalid"));
+        const subject = entry.subject.trim();
+        if (subject) out.subject = subject.slice(0, 120);
+      }
+      if (entry.room !== undefined) {
+        if (typeof entry.room !== "string") throw new Error(t("backupInvalid"));
+        const room = entry.room.trim();
+        if (room) out.room = room.slice(0, 120);
+      }
+      return out;
+    });
+  }
+  return normalizeTimetableShape(cleaned);
+}
+
+function sanitizeBackupManualCompletions(raw) {
+  if (!isBackupPlainObject(raw)) throw new Error(t("backupInvalid"));
+  const cleaned = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (!isSafeBackupKey(key) || typeof value !== "boolean") {
+      throw new Error(t("backupInvalid"));
+    }
+    if (value) cleaned[key] = true;
+  }
+  return cleaned;
+}
+
+function sanitizeBackupSubjectLabels(raw) {
+  if (!isBackupPlainObject(raw)) throw new Error(t("backupInvalid"));
+  const cleaned = {};
+  for (const [subjectKey, entry] of Object.entries(raw)) {
+    if (!isSafeBackupKey(subjectKey) || !isBackupPlainObject(entry) || typeof entry.label !== "string") {
+      throw new Error(t("backupInvalid"));
+    }
+    const label = entry.label.trim();
+    if (label) cleaned[subjectKey] = { label: label.slice(0, 120) };
+  }
+  return cleaned;
+}
+
+function parseBackupText(text) {
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new Error(t("backupInvalid"));
+  }
+  if (!isBackupPlainObject(parsed) || parsed.format !== "vinfocus-backup") {
+    throw new Error(t("backupInvalid"));
+  }
+  if (parsed.version !== 1) throw new Error(t("backupVersionUnsupported"));
+  const data = parsed.data;
+  if (!isBackupPlainObject(data)) throw new Error(t("backupInvalid"));
+
+  const result = {};
+  let found = false;
+  const has = (key) => Object.prototype.hasOwnProperty.call(data, key);
+
+  if (has("timetable")) {
+    result.timetable = sanitizeBackupTimetable(data.timetable);
+    found = true;
+  }
+  if (has("manual_completions")) {
+    result.manual_completions = sanitizeBackupManualCompletions(data.manual_completions);
+    found = true;
+  }
+  if (has("custom_subject_labels")) {
+    result.custom_subject_labels = sanitizeBackupSubjectLabels(data.custom_subject_labels);
+    found = true;
+  }
+  if (has("theme")) {
+    if (!THEME_MODES.includes(data.theme)) throw new Error(t("backupInvalid"));
+    result.theme = data.theme;
+    found = true;
+  }
+  if (has("language")) {
+    if (data.language !== "en" && data.language !== "vi") throw new Error(t("backupInvalid"));
+    result.language = data.language;
+    found = true;
+  }
+  if (!found) throw new Error(t("backupInvalid"));
+  return result;
+}
+
+function exportDataBackup() {
+  const payload = {
+    format: "vinfocus-backup",
+    version: 1,
+    exported_at: new Date().toISOString(),
+    data: {
+      timetable: normalizeTimetableShape(TIMETABLE),
+      manual_completions: getManualCompletions(),
+      custom_subject_labels: getCustomSubjectLabels(),
+      theme: currentThemeMode,
+      language: currentLanguage,
+    },
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `vinfocus-backup-${localDateISO()}.json`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function applyBackupData(data) {
+  if (data.timetable) {
+    TIMETABLE = normalizeTimetableShape(data.timetable);
+    saveTimetable(TIMETABLE);
+    _lastIndicatorState = null;
+  }
+  if (data.manual_completions) {
+    storageSet("manual_completions", JSON.stringify(data.manual_completions));
+    _cachedManualCompletions = null;
+  }
+  if (data.custom_subject_labels) {
+    saveCustomSubjectLabels(data.custom_subject_labels);
+  }
+  if (data.theme) {
+    setThemeMode(data.theme, true);
+  }
+  if (data.language) {
+    currentLanguage = data.language;
+    storageSet("language", data.language);
+    document.documentElement.lang = data.language === "vi" ? "vi" : "en";
+    if (languageToggle) languageToggle.textContent = data.language === "vi" ? "VN" : "EN";
+  }
+  applyTheme();
+  _lastIndicatorState = null;
+  renderAll();
+  updateDocumentTitle();
+}
+
 function openSettingsMenu() {
   // Close intro overlay if it's open to prevent overlap
   const introOverlay = document.getElementById("intro_overlay");
@@ -5238,7 +5534,7 @@ function openSettingsMenu() {
   const closeBtn = document.createElement("button");
   closeBtn.type = "button";
   closeBtn.className = "settings_header_close";
-  closeBtn.setAttribute("aria-label", "Close");
+  closeBtn.setAttribute("aria-label", t("modalClose"));
   closeBtn.textContent = "✕";
   closeBtn.addEventListener("click", () => removeModal(modal));
   header.appendChild(title);
@@ -5320,6 +5616,126 @@ function openSettingsMenu() {
   prefsGroup.appendChild(prefsLabel);
   prefsGroup.appendChild(splitOption);
   content.appendChild(prefsGroup);
+
+  // DATA group
+  const dataGroup = document.createElement("div");
+  dataGroup.className = "settings_group";
+  const dataLabel = document.createElement("p");
+  dataLabel.className = "settings_group_label";
+  dataLabel.textContent = t("settingsData");
+
+  const settingsDataStatus = document.createElement("p");
+  settingsDataStatus.id = "settings_data_status";
+  settingsDataStatus.className = "intro_message settings_data_status";
+  settingsDataStatus.setAttribute("role", "status");
+  settingsDataStatus.setAttribute("aria-live", "polite");
+  settingsDataStatus.hidden = true;
+
+  function showSettingsDataStatus(message, isError) {
+    settingsDataStatus.textContent = message;
+    settingsDataStatus.className = `intro_message settings_data_status${isError ? " intro_message_error" : " intro_message_success"}`;
+    settingsDataStatus.hidden = false;
+  }
+
+  const exportOption = document.createElement("button");
+  exportOption.type = "button";
+  exportOption.id = "settings_export_option";
+  exportOption.className = "settings_menu_option";
+  exportOption.innerHTML = `
+    <span class="settings_menu_icon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+        <polyline points="7 10 12 15 17 10"></polyline>
+        <line x1="12" y1="15" x2="12" y2="3"></line>
+      </svg>
+    </span>
+    <span class="settings_menu_label_text">
+      <span class="settings_menu_label">${t("settingsExport")}</span>
+      <span class="settings_menu_desc">${t("settingsExportDesc")}</span>
+    </span>
+  `;
+  exportOption.addEventListener("click", () => {
+    try {
+      exportDataBackup();
+      showSettingsDataStatus(t("backupExported"), false);
+    } catch {
+      showSettingsDataStatus(t("backupExportError"), true);
+    }
+  });
+
+  const importOption = document.createElement("button");
+  importOption.type = "button";
+  importOption.id = "settings_import_option";
+  importOption.className = "settings_menu_option";
+  importOption.innerHTML = `
+    <span class="settings_menu_icon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+        <polyline points="17 8 12 3 7 8"></polyline>
+        <line x1="12" y1="3" x2="12" y2="15"></line>
+      </svg>
+    </span>
+    <span class="settings_menu_label_text">
+      <span class="settings_menu_label">${t("settingsImport")}</span>
+      <span class="settings_menu_desc">${t("settingsImportDesc")}</span>
+    </span>
+  `;
+
+  const importFileInput = document.createElement("input");
+  importFileInput.type = "file";
+  importFileInput.id = "settings_import_file";
+  importFileInput.accept = ".json,application/json";
+  importFileInput.hidden = true;
+  importFileInput.addEventListener("change", async () => {
+    const file = importFileInput.files && importFileInput.files[0];
+    importFileInput.value = "";
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      showSettingsDataStatus(t("backupInvalid"), true);
+      return;
+    }
+    let text;
+    try {
+      text = await file.text();
+    } catch {
+      showSettingsDataStatus(t("backupReadError"), true);
+      return;
+    }
+    let parsedData;
+    try {
+      parsedData = parseBackupText(text);
+    } catch (error) {
+      showSettingsDataStatus(error.message || t("backupInvalid"), true);
+      return;
+    }
+    if (!confirm(t("backupImportConfirm"))) return;
+    try {
+      applyBackupData(parsedData);
+      removeModal(modal);
+      pendingSettingsStatus = { text: t("backupImportSuccess"), error: false };
+      openSettingsMenu();
+    } catch {
+      showSettingsDataStatus(t("backupInvalid"), true);
+    }
+  });
+  importOption.addEventListener("click", () => importFileInput.click());
+
+  const dataNote = document.createElement("p");
+  dataNote.className = "settings_data_note";
+  dataNote.textContent = t("settingsDataNote");
+
+  dataGroup.appendChild(dataLabel);
+  dataGroup.appendChild(exportOption);
+  dataGroup.appendChild(importOption);
+  dataGroup.appendChild(importFileInput);
+  dataGroup.appendChild(dataNote);
+  dataGroup.appendChild(settingsDataStatus);
+  content.appendChild(dataGroup);
+
+  if (pendingSettingsStatus) {
+    showSettingsDataStatus(pendingSettingsStatus.text, pendingSettingsStatus.error);
+    pendingSettingsStatus = null;
+  }
 
   // Divider
   const divider = document.createElement("div");

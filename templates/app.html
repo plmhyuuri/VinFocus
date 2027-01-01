@@ -55,7 +55,11 @@
                 </nav>
                 <div class="app_bar_actions">
                     <button type="button" id="language_toggle" class="language_toggle" aria-label="Toggle language">EN</button>
-                    <button type="button" id="theme_toggle" class="toolbar_btn" aria-label="Toggle theme">
+                    <button type="button" id="theme_toggle" class="toolbar_btn" aria-label="Theme: Auto" title="Theme: Auto">
+                        <svg class="theme_icon_auto" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="9"></circle>
+                            <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"></path>
+                        </svg>
                         <svg class="theme_icon_sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="12" cy="12" r="5"></circle>
                             <line x1="12" y1="21" x2="12" y2="23"></line>
@@ -130,6 +134,7 @@
                             <div class="about_feature_item"><span id="about_feature_6"></span></div>
                             <div class="about_feature_item"><span id="about_feature_7"></span></div>
                             <div class="about_feature_item"><span id="about_feature_8"></span></div>
+                            <div class="about_feature_item"><span id="about_feature_9"></span></div>
                         </div>
                     </section>
 
@@ -152,24 +157,28 @@
                                     </thead>
                                     <tbody>
                                         <tr>
-                                            <td><kbd>d</kbd></td>
+                                            <td><kbd>/</kbd></td>
                                             <td id="about_shortcut_1"></td>
                                         </tr>
                                         <tr>
-                                            <td><kbd>f</kbd></td>
+                                            <td><kbd>?</kbd></td>
                                             <td id="about_shortcut_2"></td>
                                         </tr>
                                         <tr>
-                                            <td><kbd>j</kbd> / <kbd>k</kbd></td>
+                                            <td><kbd>h</kbd></td>
                                             <td id="about_shortcut_3"></td>
                                         </tr>
                                         <tr>
-                                            <td><kbd>←</kbd> / <kbd>→</kbd></td>
+                                            <td><kbd>j</kbd> / <kbd>k</kbd></td>
                                             <td id="about_shortcut_4"></td>
                                         </tr>
                                         <tr>
-                                            <td><kbd>g</kbd></td>
+                                            <td><kbd>←</kbd> / <kbd>→</kbd></td>
                                             <td id="about_shortcut_5"></td>
+                                        </tr>
+                                        <tr>
+                                            <td><kbd>g</kbd></td>
+                                            <td id="about_shortcut_6"></td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -238,12 +247,8 @@
 
                     <div class="filter_toggles">
                         <label class="filter_toggle">
-                            <input id="unfinished_only" type="checkbox">
-                            <span>Unfinished</span>
-                        </label>
-                        <label class="filter_toggle">
-                            <input id="unknown_only" type="checkbox">
-                            <span>Unknown</span>
+                            <input id="hide_completed" type="checkbox">
+                            <span id="hide_completed_label">Hide completed</span>
                         </label>
                     </div>
                 </div>

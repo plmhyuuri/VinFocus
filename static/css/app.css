@@ -2680,21 +2680,15 @@ html[data-theme="light"] .edit_icon {
 
 /* ── Theme icon visibility (must be outside .toolbar_btn context for specificity) ── */
 
-.theme_icon_sun {
-    display: block;
-}
-
+.theme_icon_auto,
+.theme_icon_sun,
 .theme_icon_moon {
     display: none;
 }
 
-body.light .theme_icon_sun,
-html[data-theme="light"] .theme_icon_sun {
-    display: none;
-}
-
-body.light .theme_icon_moon,
-html[data-theme="light"] .theme_icon_moon {
+html[data-theme-mode="auto"] .theme_icon_auto,
+html[data-theme-mode="light"] .theme_icon_sun,
+html[data-theme-mode="dark"] .theme_icon_moon {
     display: block;
 }
 
@@ -3738,6 +3732,70 @@ html[data-theme="light"] .intro_step_note {
     margin: 24px 0 20px;
     background: var(--border-secondary);
     border: none;
+}
+
+.settings_data_note {
+    margin: 0 4px;
+    font-size: 0.76rem;
+    line-height: 1.4;
+    color: var(--text-muted-light);
+}
+
+.settings_data_status {
+    margin: 0;
+    padding: 6px 10px;
+    text-align: left;
+}
+
+/* ── Keyboard Shortcut Help Modal ───────────────────────────── */
+
+.shortcut_help_content {
+    max-width: 380px;
+    gap: 10px;
+    padding: 20px;
+    text-align: start;
+}
+
+.shortcut_help_content .settings_header {
+    margin-bottom: 8px;
+}
+
+.shortcut_help_table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+}
+
+.shortcut_help_table td {
+    padding: 6px 4px;
+    border-bottom: 1px solid var(--border-secondary);
+    color: var(--text-secondary);
+    text-align: left;
+    vertical-align: middle;
+}
+
+.shortcut_help_table tr:last-child td {
+    border-bottom: none;
+}
+
+.shortcut_help_table td:first-child {
+    width: 110px;
+    text-align: center;
+    white-space: nowrap;
+    color: var(--text-primary);
+}
+
+.shortcut_help_table kbd {
+    display: inline-block;
+    padding: 2px 7px;
+    min-width: 22px;
+    font-size: 0.74rem;
+    text-align: center;
+    color: var(--text-primary);
+    background: var(--bg-input);
+    border: 1px solid var(--border-input);
+    border-radius: 5px;
+    box-shadow: 0 1px 0 var(--border-pill-hover);
 }
 
 /* ── Toggle Switch ──────────────────────────────────────────── */

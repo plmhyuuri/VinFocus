@@ -28,13 +28,14 @@ https://github.com/user-attachments/assets/c0bf2085-5e51-4b41-b13e-41436c0d9945
 ## Features
 
 - **Fast navigation** — browse courses, jump between weeks, and instantly filter the current week's modules, quizzes, assignments, and files
-- **Unfinished & unknown filters** — see what Canvas tracks as incomplete, or what it doesn't track at all
+- **Hide completed filter** — hide items completed in Canvas or marked done manually
 - **Semester progress dashboard** — per-week counts, completion stats, type breakdowns, and progress bars
 - **Manual completion override** — mark items done even without Canvas tracking (stored in your browser, with undo)
 - **Weekly timetable** — editable Monday–Friday grid with current/next period highlighting, room numbers, and a one-click link to VSC-Timetable
-- **Personalization** — dark/light theme, bilingual UI (English/Vietnamese), subject labels
+- **Personalization** — auto/light/dark theme, bilingual UI (English/Vietnamese), subject labels
+- **Backup & restore** — export and import local data (timetable, completions, labels, theme, language) as JSON
 - **Offline support** — previously loaded data stays available without a connection
-- **Built-in help** — an About view with a how-to guide covering every major feature
+- **Built-in help** — an About view and a compact shortcut overlay (`?`) covering every major feature
 
 For the full feature list, see the [User Guide](docs/USER_GUIDE.md#features).
 
@@ -42,11 +43,12 @@ For the full feature list, see the [User Guide](docs/USER_GUIDE.md#features).
 
 | Shortcut | Action |
 |----------|--------|
+| `/` | Focus search |
+| `?` | Show keyboard shortcuts |
+| `h` | Toggle hide completed |
 | `j` or `←` | Previous week |
 | `k` or `→` | Next week |
 | `g` | Focus week input |
-| `d` | Toggle unfinished filter |
-| `f` | Toggle unknown filter |
 
 ## Documentation
 
