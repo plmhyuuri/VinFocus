@@ -74,7 +74,7 @@ VinFocus is still developed by the author for personal use; it is not maintained
 
 ## Future Plans
 
-- Cross-course global search (experimental)
+- Cross-course global search (not implemented; search currently filters the loaded course and week)
 
 ## Related Documents
 

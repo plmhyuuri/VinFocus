@@ -27,7 +27,7 @@ https://github.com/user-attachments/assets/c0bf2085-5e51-4b41-b13e-41436c0d9945
 
 ## Features
 
-- **Fast navigation** — browse courses, jump between weeks, and search across courses, modules, quizzes, assignments, and files
+- **Fast navigation** — browse courses, jump between weeks, and instantly filter the current week's modules, quizzes, assignments, and files
 - **Unfinished & unknown filters** — see what Canvas tracks as incomplete, or what it doesn't track at all
 - **Semester progress dashboard** — per-week counts, completion stats, type breakdowns, and progress bars
 - **Manual completion override** — mark items done even without Canvas tracking (stored in your browser, with undo)

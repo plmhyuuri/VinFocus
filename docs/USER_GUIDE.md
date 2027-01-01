@@ -37,7 +37,7 @@ Students decide what to work on. VinFocus simply makes the information easier to
 ### Navigation
 - Course browser with pill-style navigation
 - Week navigation with keyboard shortcuts (`j`/`k` to move, `g` to jump)
-- Search across courses, modules, quizzes, assignments, and files
+- Instant search within the currently loaded course and week (title, module, type, or course)
 
 ### Productivity
 - Unfinished filter — filter items to only those explicitly tracked as incomplete by Canvas

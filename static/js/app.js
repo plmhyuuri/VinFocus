@@ -26,6 +26,9 @@ const timetableGrid = document.getElementById("timetable_grid");
 const timetableMobile = document.getElementById("timetable_mobile");
 const languageToggle = document.getElementById("language_toggle");
 const tagline = document.getElementById("tagline");
+const searchClearBtn = document.getElementById("search_clear");
+const appVersionMeta = document.querySelector('meta[name="app-version"]');
+const APP_VERSION = appVersionMeta?.content || "dev";
 const timetableTitle = document.getElementById("timetable_title");
 const timetableNote = document.getElementById("timetable_note");
 const timetableHeader = document.querySelector(".timetable_header");
@@ -34,7 +37,7 @@ const timetableSyncBtnText = document.getElementById("timetable_sync_btn_text");
 const timetableSyncStatus = document.getElementById("timetable_sync_status");
 const subjectLabelEditBtn = document.getElementById("subject_label_edit_btn");
 
-const VINFOCUS_SCRIPT_VERSION = "1.7.5";
+const VINFOCUS_SCRIPT_VERSION = APP_VERSION;
 const DEBUG = false;
 function debugLog(...args) {
   if (DEBUG) console.log("[VinFocus Debug]", ...args);
@@ -136,10 +139,12 @@ let currentLanguage = storageGet("language") || "en";
 function setLanguage(lang) {
   currentLanguage = lang;
   storageSet("language", lang);
+  document.documentElement.lang = lang === "vi" ? "vi" : "en";
   if (languageToggle) {
     languageToggle.textContent = lang === "vi" ? "VN" : "EN";
   }
   renderAll();
+  updateDocumentTitle();
 }
 
 function t(key) {
@@ -233,13 +238,15 @@ const TRANSLATIONS = {
     aboutFeaturesTitle: "Features",
     aboutFeature1: "Browse your active Canvas courses.",
     aboutFeature2: "Navigate between weeks to view related modules and resources.",
-    aboutFeature3: "Search across courses, modules, quizzes, assignments, and files.",
+    aboutFeature3: "Search items in the current week by title, module, type, or course.",
     aboutFeature4: "Filter unfinished items based on Canvas completion status.",
     aboutFeature5: "View and manage your weekly timetable.",
     aboutFeature6: "Switch between English and Vietnamese.",
     aboutFeature7: "Toggle between dark and light themes.",
     aboutFeature8: "For modules that don't have a week number, go to Week 0.",
     aboutShortcutsTitle: "Keyboard shortcuts",
+    aboutKeysHeader: "Keys",
+    aboutFunctionHeader: "Function",
     aboutShortcut1: "Toggle unfinished",
     aboutShortcut2: "Toggle unknown",
     aboutShortcut3: "Previous / next week",
@@ -481,13 +488,15 @@ const TRANSLATIONS = {
     aboutFeaturesTitle: "Tính năng",
     aboutFeature1: "Duyệt các khóa học Canvas đang hoạt động của bạn.",
     aboutFeature2: "Điều hướng giữa các tuần để xem module và tài nguyên liên quan.",
-    aboutFeature3: "Tìm kiếm qua các khóa học, module, bài kiểm tra, bài tập và tệp tin.",
+    aboutFeature3: "Tìm kiếm mục trong tuần hiện tại theo tiêu đề, module, loại hoặc khóa học.",
     aboutFeature4: "Lọc các mục chưa hoàn thành dựa trên trạng thái hoàn thành của Canvas.",
     aboutFeature5: "Xem và quản lý thời khóa biểu hàng tuần của bạn.",
     aboutFeature6: "Chuyển đổi giữa Tiếng Anh và Tiếng Việt.",
     aboutFeature7: "Chuyển đổi giữa chủ đề tối và sáng.",
     aboutFeature8: "Đối với các học phần chung không có số tuần, hãy chuyển đến Tuần 0.",
     aboutShortcutsTitle: "Phím tắt",
+    aboutKeysHeader: "Phím",
+    aboutFunctionHeader: "Chức năng",
     aboutShortcut1: "Bật/tắt Chưa Hoàn Thành",
     aboutShortcut2: "Bật/tắt Chưa rõ",
     aboutShortcut3: "Tuần trước / tiếp theo",
@@ -835,8 +844,10 @@ function openEbookModal() {
   content.className = "token_settings_content ebook_modal_content";
 
   const title = document.createElement("h2");
+  title.id = "ebook_modal_title";
   title.textContent = t("ebook_library");
   title.style.marginTop = "0";
+  modal.setAttribute("aria-labelledby", "ebook_modal_title");
   content.appendChild(title);
 
   const list = document.createElement("div");
@@ -1221,9 +1232,14 @@ function enableSplitView() {
   splitArea.appendChild(divider);
   splitArea.appendChild(panelB);
 
-  // Insert split_area after the pills, before the sidebar
+  // Insert split_area after the toolbar (shared pills), before the sidebar
+  const toolbar = workContent.querySelector(".work_toolbar");
   const pills = workContent.querySelector("#course_pills");
-  workContent.insertBefore(splitArea, pills.nextSibling);
+  if (toolbar) {
+    workContent.insertBefore(splitArea, toolbar.nextSibling);
+  } else {
+    workContent.insertBefore(splitArea, pills ? pills.nextSibling : null);
+  }
 
   activeSlot = "a";
   syncActiveDomRefs();
@@ -1271,12 +1287,12 @@ function disableSplitView() {
   const panelB = splitArea ? splitArea.querySelector(".split_panel_b") : null;
 
   if (panelA) {
-    // Move panel A's item list + week nav back to work_content (after pills)
-    const pills = workContent.querySelector("#course_pills");
+    // Move panel A's item list + week nav back into the work toolbar layout
+    const toolbar = workContent.querySelector(".work_toolbar");
     const itemListA = panelA.querySelector("#item_list");
     const weekNavA = panelA.querySelector(".week_nav");
-    if (itemListA) workContent.insertBefore(itemListA, pills ? pills.nextSibling : null);
-    if (weekNavA) workContent.appendChild(weekNavA);
+    if (itemListA) workContent.insertBefore(itemListA, toolbar ? toolbar.nextSibling : null);
+    if (weekNavA && toolbar) toolbar.appendChild(weekNavA);
   }
 
   // Remove split_area (and divider/panel B inside it)
@@ -1908,9 +1924,9 @@ function normalizeOverviewData(data) {
   };
 }
 
-function createItemRow(item, isLastInType) {
+function createItemRow(item) {
   const row = document.createElement("div");
-  row.className = "item_row item_row_animate";
+  row.className = "item_row";
 
   if (isItemImportant(item)) {
     row.classList.add("item_row_important");
@@ -1935,11 +1951,7 @@ function createItemRow(item, isLastInType) {
 
   const meta = document.createElement("p");
   meta.className = "item_meta";
-  const treePrefix = document.createElement("span");
-  treePrefix.className = "item_tree_prefix";
-  treePrefix.textContent = isLastInType ? "\u2514\u2500\u2500 " : "\u251C\u2500\u2500 ";
-  meta.appendChild(treePrefix);
-  meta.appendChild(document.createTextNode(item.module));
+  meta.textContent = item.module || "";
 
   content.append(title, meta);
 
@@ -2090,7 +2102,7 @@ function renderItems(slot = currentSlot(), itemData = null) {
 
     const typeList = document.createElement("div");
     typeList.className = "type_list";
-    typeList.append(...typeItems.map((item, i) => createItemRow(item, i === typeItems.length - 1)));
+    typeList.append(...typeItems.map((item) => createItemRow(item)));
 
     section.append(heading, typeList);
     list.append(section);
@@ -2114,6 +2126,7 @@ function renderCoursePills() {
 
       if (course.id === selectedCourseId) {
         button.classList.add("course_pill_active");
+        wrapper.classList.add("course_pill_wrapper_active");
       }
 
       if (subjectLabelEditMode) {
@@ -2134,15 +2147,19 @@ function renderCoursePills() {
 
       wrapper.appendChild(button);
 
-      // Progress bar
+      // Progress underline attached to the pill
       const prog = courseProgress.get(course.id);
       if (prog && prog.total > 0) {
         const pct = Math.round((prog.done / prog.total) * 100);
         const bar = document.createElement("div");
         bar.className = "course_progress_bar";
-        bar.innerHTML = `<div class="course_progress_fill" style="width:${pct}%"></div>`;
-        bar.title = `${prog.done}/${prog.total} (${pct}%)`;
+        bar.setAttribute("role", "progressbar");
+        bar.setAttribute("aria-valuemin", "0");
+        bar.setAttribute("aria-valuemax", String(prog.total));
+        bar.setAttribute("aria-valuenow", String(prog.done));
         bar.setAttribute("aria-label", `${prog.done}/${prog.total} (${pct}%)`);
+        bar.title = `${prog.done}/${prog.total} (${pct}%)`;
+        bar.innerHTML = `<div class="course_progress_fill" style="width:${pct}%"></div>`;
         wrapper.appendChild(bar);
       }
       
@@ -2362,11 +2379,8 @@ function updateWeekNav(slot = currentSlot()) {
   }
 }
 
-function weekApiPath(courseId, week, bustCache = false, filters = null) {
-  let suffix = "";
-  const unfinished = filters ? filters.unfinished : unfinishedOnly.checked;
-  if (unfinished) suffix = "/unfinished";
-  const url = `/api/courses/${courseId}/week/${week}${suffix}`;
+function weekApiPath(courseId, week, bustCache = false) {
+  const url = `/api/courses/${courseId}/week/${week}`;
   if (bustCache) {
     const sep = url.includes("?") ? "&" : "?";
     return `${url}${sep}_t=${Date.now()}`;
@@ -2516,10 +2530,11 @@ async function loadItems(bustCache = false, slot = currentSlot(), courseId = nul
   const ctx = slotLoadContext(slot);
   const targetCourseId = courseId != null ? courseId : ctx.selectedCourseId;
   const targetWeek = week != null ? week : ctx.currentWeek;
-  const filters = { unfinished: !!ctx.unfinished, unknown: !!ctx.unknown };
   if (!targetCourseId || (targetWeek !== 0 && !targetWeek)) return;
 
-  const cacheKey = `${targetCourseId}:${targetWeek}:${filters.unfinished}:${filters.unknown}`;
+  // Items are always fetched unfiltered and filtered client-side so toggling
+  // Unfinished/Unknown is instant and the week cache is shared.
+  const cacheKey = `${targetCourseId}:${targetWeek}`;
 
   if (itemCache.has(cacheKey)) {
     const cachedItems = itemCache.get(cacheKey);
@@ -2557,7 +2572,7 @@ async function loadItems(bustCache = false, slot = currentSlot(), courseId = nul
 
   try {
     const data = await fetchJson(
-      weekApiPath(targetCourseId, targetWeek, bustCache, filters),
+      weekApiPath(targetCourseId, targetWeek, bustCache),
       { signal: controller.signal }
     );
     clearTimeout(loadItemsTimeout);
@@ -2593,7 +2608,6 @@ async function selectCourse(courseId) {
     storageSet("selectedCourseId", String(courseId));
   }
   renderCoursePills();
-  showSkeletonLoading(targetSlot);
   setFiltersEnabled(false);
 
   try {
@@ -2644,14 +2658,11 @@ function changeWeek(delta, slot = currentSlot()) {
     storageSet("selectedWeek", String(targetWeek));
   }
 
-  showSkeletonLoading(slot);
   setFiltersEnabled(false);
-  // Load items and scroll to top after a short delay to let the render start
+  // loadItems shows a skeleton only on a cache miss, so cached weeks switch instantly.
   loadItems(false, slot, null, targetWeek).finally(() => {
     setFiltersEnabled(true);
-    requestAnimationFrame(() => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
+    if (window.scrollY > 0) window.scrollTo(0, 0);
   });
 }
 
@@ -2831,6 +2842,7 @@ function renderTimetableIndicators() {
   const currentTitle = document.createElement("p");
   currentTitle.className = "indicator_title";
   currentTitle.textContent = currentLabel;
+  currentTitle.title = currentLabel;
 
   const currentMeta = document.createElement("p");
   currentMeta.className = "indicator_meta";
@@ -2856,6 +2868,7 @@ function renderTimetableIndicators() {
     const nextTitle = document.createElement("p");
     nextTitle.className = "indicator_title";
     nextTitle.textContent = nextLabel;
+    nextTitle.title = nextLabel;
 
     const nextMeta = document.createElement("p");
     nextMeta.className = "indicator_meta";
@@ -3097,31 +3110,54 @@ function renderTimetableMobile() {
 }
 
 let _lastIndicatorState = null;
-let _lastTimetableTick = 0;
 let _lastTimetableInteraction = 0;
+let _timetableClockTimer = null;
 
-function isWithinSchoolHours() {
-  const now = new Date();
-  const day = now.getDay();
-  // Weekday only: Monday(1) – Friday(5)
-  if (day === 0 || day === 6) return false;
-  const minutes = now.getHours() * 60 + now.getMinutes();
-  const start = timeToMinutes("07:40am");
-  const end = timeToMinutes("03:30pm");
-  return minutes >= start && minutes < end;
+function isTimetableViewActive() {
+  const active = document.querySelector(".app_view_active");
+  return active?.id === "timetable_view";
 }
 
-function timetableClockLoop(timestamp) {
-  if (timestamp - _lastTimetableTick >= 15000) {
-    _lastTimetableTick = timestamp;
-    // Skip the auto refresh while the user is actively scrolling/interacting
-    // with the mobile timetable so their scroll position isn't reset.
-    if (isWithinSchoolHours() && Date.now() - _lastTimetableInteraction > 2000) {
+function stopTimetableClock() {
+  if (_timetableClockTimer) {
+    clearTimeout(_timetableClockTimer);
+    _timetableClockTimer = null;
+  }
+}
+
+function scheduleTimetableClock() {
+  stopTimetableClock();
+  if (document.hidden || !isTimetableViewActive()) return;
+  const now = new Date();
+  // Wake just after the next minute boundary (at most once per minute).
+  const delay = 60000 - (now.getSeconds() * 1000 + now.getMilliseconds()) + 50;
+  _timetableClockTimer = setTimeout(() => {
+    _timetableClockTimer = null;
+    if (document.hidden || !isTimetableViewActive()) return;
+    // Skip while the user is actively scrolling/interacting.
+    if (Date.now() - _lastTimetableInteraction > 2000) {
       renderTimetable();
     }
-  }
-  requestAnimationFrame(timetableClockLoop);
+    scheduleTimetableClock();
+  }, delay);
 }
+
+function syncTimetableClock() {
+  if (document.hidden || !isTimetableViewActive()) {
+    stopTimetableClock();
+    return;
+  }
+  if (!_timetableClockTimer) scheduleTimetableClock();
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    stopTimetableClock();
+  } else {
+    if (isTimetableViewActive()) renderTimetable();
+    syncTimetableClock();
+  }
+});
 
 function renderTimetable(force) {
   const todayKey = todayDayKey();
@@ -3246,9 +3282,18 @@ function openTimetableSyncPreview() {
   const content = document.createElement("div");
   content.className = "token_settings_content";
 
+  prepareModal(modal);
+  // The sync button is disabled while loading, which drops focus to <body>
+  // before this dialog opens; restore focus to it when the dialog closes.
+  if ((!modalFocusAnchor || modalFocusAnchor === document.body) && timetableSyncBtn) {
+    modalFocusAnchor = timetableSyncBtn;
+  }
+
   const title = document.createElement("h2");
+  title.id = "timetable_sync_title";
   title.textContent = t("timetableSyncPreviewTitle");
   title.style.marginTop = "0";
+  modal.setAttribute("aria-labelledby", "timetable_sync_title");
 
   const desc = document.createElement("p");
   desc.className = "intro_subtitle";
@@ -3318,6 +3363,13 @@ function openTimetableSyncPreview() {
   actions.style.gap = "8px";
   actions.style.marginTop = "16px";
 
+  // Clear pending sync state and restore focus whenever the dialog closes
+  // (Apply, Cancel, backdrop click, or Escape via removeModal).
+  modal._onClose = () => {
+    _pendingTimetableSync = null;
+    hideTimetableSyncStatus();
+  };
+
   const applyBtn = document.createElement("button");
   applyBtn.type = "button";
   applyBtn.className = "intro_validate_btn";
@@ -3328,9 +3380,7 @@ function openTimetableSyncPreview() {
     }
     TIMETABLE = normalizeTimetableShape(pending.timetable);
     saveTimetable(TIMETABLE);
-    _pendingTimetableSync = null;
-    modal.remove();
-    hideTimetableSyncStatus();
+    removeModal(modal);
     renderTimetable(true);
   });
 
@@ -3338,23 +3388,16 @@ function openTimetableSyncPreview() {
   cancelBtn.type = "button";
   cancelBtn.className = "timetable_editor_btn";
   cancelBtn.textContent = t("timetableSyncCancel");
-  cancelBtn.addEventListener("click", () => {
-    _pendingTimetableSync = null;
-    modal.remove();
-    hideTimetableSyncStatus();
-  });
+  cancelBtn.addEventListener("click", () => removeModal(modal));
 
   actions.append(applyBtn, cancelBtn);
   content.appendChild(actions);
   modal.appendChild(content);
   modal.addEventListener("click", (e) => {
-    if (e.target === modal) {
-      _pendingTimetableSync = null;
-      modal.remove();
-      hideTimetableSyncStatus();
-    }
+    if (e.target === modal) removeModal(modal);
   });
   document.body.appendChild(modal);
+  setTimeout(() => modal.focus(), 0);
 }
 
 async function syncTimetableFromVSC(options = {}) {
@@ -3550,6 +3593,9 @@ function openMobileSubjectEditor(dayKey, periodKey, slotElement, currentSubject,
   // Create modal overlay
   const modal = document.createElement("div");
   modal.className = "timetable_mobile_modal";
+  modal.setAttribute("role", "dialog");
+  modal.setAttribute("aria-modal", "true");
+  modal.setAttribute("aria-label", currentLanguage === "vi" ? "Chỉnh sửa tiết học" : "Edit class period");
   
   const modalContent = document.createElement("div");
   modalContent.className = "timetable_mobile_modal_content";
@@ -3632,6 +3678,17 @@ function openMobileSubjectEditor(dayKey, periodKey, slotElement, currentSubject,
     saveTimetable(TIMETABLE);
     closeMobileSubjectEditor(modal);
     renderTimetable(true);
+    // The grid is re-rendered after saving, replacing the original slot; move
+    // focus to the matching new slot (or the edit button if it was cleared).
+    const updatedSlot = document.querySelector(
+      `#timetable_mobile .mobile_slot[data-day-key="${dayKey}"][data-period-key="${periodKey}"]`
+    );
+    if (updatedSlot) {
+      updatedSlot.focus();
+    } else {
+      const editBtn = document.getElementById("timetable_edit_btn");
+      if (editBtn) editBtn.focus();
+    }
   });
   
   // Cancel button (right column, row 2)
@@ -3664,6 +3721,7 @@ function openMobileSubjectEditor(dayKey, periodKey, slotElement, currentSubject,
   };
   document.addEventListener("keydown", modal._escHandler);
   
+  saveModalFocus();
   document.body.appendChild(modal);
 
   // Prevent background scrolling while the modal is open
@@ -3680,6 +3738,7 @@ function closeMobileSubjectEditor(modal) {
   document.removeEventListener("keydown", modal._escHandler);
   modal.remove();
   document.body.classList.remove("timetable_modal_open");
+  restoreModalFocus();
 }
 
 function closeEditor(editor) {
@@ -3977,9 +4036,7 @@ function updateWarningBanner(data) {
   // Make banner clickable to navigate to Week 0
   banner.style.cursor = "pointer";
   banner.addEventListener("click", () => {
-    currentWeek = 0;
-    storageSet("selectedWeek", "0");
-    setView("work");
+    navigateToWeek(0);
   }, { once: true });
 }
 
@@ -4006,9 +4063,7 @@ function updateWeekOverview(data) {
     weekCard.setAttribute("aria-label", `Go to ${weekLabel}`);
 
     weekCard.addEventListener("click", () => {
-      currentWeek = weekSummary.week;
-      storageSet("selectedWeek", String(currentWeek));
-      setView("work");
+      navigateToWeek(weekSummary.week);
     });
     
     weekCard.addEventListener("keydown", (e) => {
@@ -4048,12 +4103,22 @@ function renderWorkView() {
   renderItems();
   updateHubTitle();
   updateWeekNav();
-  
+
+  // In split view the non-active panel must refresh too (language switch,
+  // shared search/filter changes) rather than waiting for a panel click.
+  if (splitViewEnabled && _splitViewStructured) {
+    const otherSlot = currentSlot() === "a" ? "b" : "a";
+    renderItems(otherSlot);
+    updateWeekNav(otherSlot);
+  }
+
   // Update static text elements for work view
   const workTab = document.querySelector(".view_tab[data-view='work']");
   if (workTab) workTab.textContent = t("work");
-  const weekLabel = document.getElementById("week_label");
-  if (weekLabel) weekLabel.childNodes[0].textContent = `${t("week")} `;
+  for (const id of ["week_label", "week_label_b"]) {
+    const weekLabel = document.getElementById(id);
+    if (weekLabel && weekLabel.childNodes[0]) weekLabel.childNodes[0].textContent = `${t("week")} `;
+  }
   searchInput.placeholder = t("searchPlaceholder");
   const filterToggleSpans = document.querySelectorAll(".filter_toggle span");
   if (filterToggleSpans[0]) filterToggleSpans[0].textContent = t("unfinishedLabel");
@@ -4123,6 +4188,10 @@ function renderAll() {
   if (aboutFeature8) aboutFeature8.textContent = t("aboutFeature8");
   const aboutShortcutsTitle = document.getElementById("about_shortcuts_title");
   if (aboutShortcutsTitle) aboutShortcutsTitle.textContent = t("aboutShortcutsTitle");
+  const aboutKeysHeader = document.getElementById("about_keys_header");
+  if (aboutKeysHeader) aboutKeysHeader.textContent = t("aboutKeysHeader");
+  const aboutFunctionHeader = document.getElementById("about_function_header");
+  if (aboutFunctionHeader) aboutFunctionHeader.textContent = t("aboutFunctionHeader");
   const aboutShortcut1 = document.getElementById("about_shortcut_1");
   if (aboutShortcut1) aboutShortcut1.textContent = t("aboutShortcut1");
   const aboutShortcut2 = document.getElementById("about_shortcut_2");
@@ -4159,6 +4228,32 @@ function renderAll() {
   if (footerFeedback) footerFeedback.textContent = t("footerFeedback");
   const footerCopyright = document.getElementById("footer_copyright");
   if (footerCopyright) footerCopyright.textContent = t("footerCopyright");
+  updateColumnHeaders();
+}
+
+const viewScrollPositions = {};
+let _viewTransitionTimer = null;
+let _viewTransitionToken = 0;
+
+function updateDocumentTitle() {
+  const active = document.querySelector(".app_view_active");
+  const viewName = active?.id ? active.id.replace("_view", "") : "work";
+  document.title = `${t(viewName)} · VinFocus`;
+}
+
+function navigateToWeek(week) {
+  const slot = currentSlot();
+  const s = ensureSlotState(slot);
+  const ctx = slotLoadContext(slot);
+  s.currentWeek = week;
+  if (slot === activeSlot) {
+    currentWeek = week;
+    storageSet("selectedWeek", String(week));
+  }
+  setView("work");
+  if (coursesLoaded && ctx.selectedCourseId) {
+    loadItems(false, slot, ctx.selectedCourseId, week).catch((error) => showMessage(error.message));
+  }
 }
 
 function setView(viewName) {
@@ -4166,79 +4261,60 @@ function setView(viewName) {
   storageSet("selectedView", nextView);
 
   const currentView = document.querySelector(".app_view_active");
-  const transitionDuration = 50;
+  const nextViewEl = nextView === "work" ? workView : nextView === "timetable" ? timetableView : nextView === "resource" ? resourceView : aboutView;
 
-  // Always ensure data is loaded for work view, even if already active
-  if (nextView === "work" && currentView && currentView.id === "work_view") {
-    if (!coursesLoaded) {
+  // Update tabs regardless (keeps rapid clicks consistent).
+  for (const tab of viewTabs) {
+    const isActive = tab.dataset.view === nextView;
+    tab.classList.toggle("view_tab_active", isActive);
+    tab.setAttribute("aria-selected", String(isActive));
+    tab.tabIndex = isActive ? 0 : -1;
+  }
+
+  // Clicking the already-active tab should not reload data or replay motion.
+  if (currentView === nextViewEl) {
+    if (nextView === "work" && !coursesLoaded) {
       loadCourses().catch((error) => showMessage(error.message));
-    } else if (selectedCourseId) {
-      Promise.all([
-        loadItems(),
-        loadOverview(),
-      ]).catch((error) => showMessage(error.message));
     }
     return;
   }
 
-  // Update tabs
-  for (const tab of viewTabs) {
-    const isActive = tab.dataset.view === nextView;
-    tab.classList.toggle("view_tab_active", isActive);
-    tab.setAttribute("aria-pressed", String(isActive));
-  }
-
-  // Get the next view element and the container
-  const nextViewEl = nextView === "work" ? workView : nextView === "timetable" ? timetableView : nextView === "resource" ? resourceView : aboutView;
-
-  // Switch views with animation
-  const switchToNext = () => {
-    // Hide the old view
-    if (currentView) {
-      currentView.classList.remove("app_view_active");
-      currentView.classList.remove("app_view_transitioning");
-    }
-    // Show the new view (position: absolute, so it overlaps where the old view was)
-    nextViewEl.classList.add("app_view_transitioning");
-    nextViewEl.classList.add("app_view_active");
-
-    requestAnimationFrame(() => {
-      nextViewEl.classList.remove("app_view_transitioning");
-    });
-
-    // Load data for the work view
-    if (nextView === "work") {
-      if (selectedCourseId) {
-        Promise.all([
-          loadItems(),
-          loadOverview(),
-        ]).catch((error) => showMessage(error.message));
-      } else {
-        loadCourses().catch((error) => showMessage(error.message));
-      }
-    } else if (nextView === "timetable") {
-      renderTimetable();
-    }
-  };
-
+  // Save and restore per-view scroll positions.
   if (currentView) {
-    // Remove active class from current view to start fade-out
-    currentView.classList.remove("app_view_active");
-    currentView.classList.add("app_view_transitioning");
-    // Wait for the fade-out to be visible before swapping panels.
-    window.setTimeout(() => {
-      switchToNext();
-    }, transitionDuration);
-  } else {
-    // No current view, just show the next one
-    switchToNext();
+    viewScrollPositions[currentView.id] = window.scrollY;
+    currentView.classList.remove("app_view_active", "app_view_entering");
   }
 
-}
+  nextViewEl.classList.add("app_view_active");
+  nextViewEl.classList.remove("app_view_entering");
+  void nextViewEl.offsetWidth; // restart the short fade if it was mid-flight
+  nextViewEl.classList.add("app_view_entering");
 
-window.addEventListener("resize", () => {
-  // Tab indicator updated via CSS border-bottom
-});
+  const token = ++_viewTransitionToken;
+  if (_viewTransitionTimer) clearTimeout(_viewTransitionTimer);
+  _viewTransitionTimer = setTimeout(() => {
+    if (token === _viewTransitionToken) {
+      nextViewEl.classList.remove("app_view_entering");
+    }
+  }, 140);
+
+  const targetScroll = viewScrollPositions[nextViewEl.id] || 0;
+  requestAnimationFrame(() => {
+    if (token === _viewTransitionToken) window.scrollTo(0, targetScroll);
+  });
+
+  updateDocumentTitle();
+
+  if (nextView === "work") {
+    if (!coursesLoaded) {
+      loadCourses().catch((error) => showMessage(error.message));
+    }
+  } else if (nextView === "timetable") {
+    renderTimetable();
+  }
+
+  syncTimetableClock();
+}
 
 // Use a flag to prevent duplicate event listeners
 let weekNavListenersAttached = false;
@@ -4270,7 +4346,8 @@ function applyWeekFromInput(slot = currentSlot(), input = null) {
   const s = ensureSlotState(slot);
   const currentForSlot = slot === activeSlot ? currentWeek : s.currentWeek;
 
-  if (!Number.isFinite(value) || value < 0) {
+  const weeks = slot === activeSlot ? availableWeeks : (s.availableWeeks || []);
+  if (!Number.isFinite(value) || value < 0 || (weeks.length > 0 && !weeks.includes(value))) {
     updateWeekNav(slot);
     return;
   }
@@ -4284,13 +4361,10 @@ function applyWeekFromInput(slot = currentSlot(), input = null) {
     currentWeek = value;
     storageSet("selectedWeek", String(value));
   }
-  showSkeletonLoading(slot);
   setFiltersEnabled(false);
   loadItems(false, slot, null, value).finally(() => {
     setFiltersEnabled(true);
-    requestAnimationFrame(() => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
+    if (window.scrollY > 0) window.scrollTo(0, 0);
   });
 }
 
@@ -4309,6 +4383,13 @@ weekInputA.addEventListener("keydown", (event) => {
 weekInputA.addEventListener("change", () => applyWeekFromInput("a", weekInputA));
 weekInputA.addEventListener("blur", () => applyWeekFromInput("a", weekInputA));
 
+function applyFilterChange() {
+  commitFilterState();
+  updateHubTitle();
+  renderItems();
+  updateColumnHeaders();
+}
+
 document.addEventListener("keydown", (event) => {
   // Don't hijack typing inside inputs, textareas, contenteditable, selects,
   // or buttons/checkbox labels (e.g. a focused toggle while space/enter pressed).
@@ -4316,6 +4397,12 @@ document.addEventListener("keydown", (event) => {
   if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || tag === "BUTTON" || event.target.isContentEditable) {
     return;
   }
+
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+  // Work-view shortcuts must not leak into Timetable / Resources / About.
+  const activeView = document.querySelector(".app_view_active");
+  if (!activeView || activeView.id !== "work_view") return;
 
   // Don't navigate weeks if the intro overlay is open
   const overlay = document.getElementById("intro_overlay");
@@ -4333,54 +4420,76 @@ document.addEventListener("keydown", (event) => {
     changeWeek(1);
   } else if (event.key === "g") {
     event.preventDefault();
-    weekInput.focus();
-    weekInput.select();
+    if (weekInput) {
+      weekInput.focus();
+      weekInput.select();
+    }
   } else if (event.key === "d") {
     event.preventDefault();
     unfinishedOnly.checked = !unfinishedOnly.checked;
     if (unfinishedOnly.checked) unknownOnly.checked = false;
-    commitFilterState();
-    loadItems();
+    applyFilterChange();
   } else if (event.key === "f") {
     event.preventDefault();
     unknownOnly.checked = !unknownOnly.checked;
     if (unknownOnly.checked) unfinishedOnly.checked = false;
-    commitFilterState();
-    loadItems();
+    applyFilterChange();
   }
 });
 
 unfinishedOnly.addEventListener("click", () => {
   if (unfinishedOnly.checked) unknownOnly.checked = false;
-  commitFilterState();
-  loadItems();
+  applyFilterChange();
 });
 unknownOnly.addEventListener("click", () => {
   if (unknownOnly.checked) unfinishedOnly.checked = false;
-  commitFilterState();
-  loadItems();
+  applyFilterChange();
 });
 
 // Search input management
 function updateSearchWrapperClass() {
   const wrapper = searchInput.closest('.input-wrapper');
+  const hasValue = searchInput.value.trim() !== '';
   if (wrapper) {
-    wrapper.classList.toggle('has-value', searchInput.value.trim() !== '');
+    wrapper.classList.toggle('has-value', hasValue);
   }
+  if (searchClearBtn) searchClearBtn.hidden = !hasValue;
 }
 
-// Search debounce timer (300ms)
+// Search debounce timer (short, for responsive client-side filtering)
 let searchDebounceTimer = null;
 
 searchInput.addEventListener("input", () => {
+  updateSearchWrapperClass();
   if (searchDebounceTimer) {
     clearTimeout(searchDebounceTimer);
   }
   searchDebounceTimer = setTimeout(() => {
     searchDebounceTimer = null;
     renderItems();
+  }, 80);
+});
+
+if (searchClearBtn) {
+  searchClearBtn.addEventListener("click", () => {
+    searchInput.value = "";
     updateSearchWrapperClass();
-  }, 300);
+    if (searchDebounceTimer) {
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = null;
+    }
+    renderItems();
+    searchInput.focus();
+  });
+}
+
+searchInput.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && searchInput.value) {
+    event.preventDefault();
+    searchInput.value = "";
+    updateSearchWrapperClass();
+    renderItems();
+  }
 });
 
 const searchIconBtn = document.querySelector(".icon");
@@ -4398,6 +4507,30 @@ searchIconBtn.addEventListener("click", () => {
 viewTabs.forEach((tab) => {
   tab.addEventListener("click", () => setView(tab.dataset.view));
 });
+
+const appNav = document.getElementById("app_nav");
+if (appNav) {
+  appNav.addEventListener("keydown", (event) => {
+    const tabs = Array.from(viewTabs);
+    const currentIndex = tabs.indexOf(document.activeElement);
+    if (currentIndex === -1) return;
+    let nextIndex = null;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      nextIndex = (currentIndex + 1) % tabs.length;
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = tabs.length - 1;
+    }
+    if (nextIndex === null) return;
+    event.preventDefault();
+    const nextTab = tabs[nextIndex];
+    nextTab.focus();
+    setView(nextTab.dataset.view);
+  });
+}
 
 const timetableEditBtn = document.getElementById("timetable_edit_btn");
 if (timetableEditBtn) {
@@ -4440,11 +4573,11 @@ searchInput.value = "";
 updateSearchWrapperClass();
 
 function applyTheme(theme) {
-  if (theme === "light") {
-    document.body.classList.add("light");
-  } else {
-    document.body.classList.remove("light");
-  }
+  const isLight = theme === "light";
+  document.documentElement.dataset.theme = isLight ? "light" : "dark";
+  document.body.classList.toggle("light", isLight);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = isLight ? "#f5f5f5" : "#0d0d0d";
 }
 
 function toggleTheme() {
@@ -4930,6 +5063,10 @@ function prepareModal(modal) {
 // Closes a modal and restores focus. #tc_modal is a static DOM element
 // that is hidden rather than removed.
 function removeModal(modal) {
+  if (!modal) return;
+  if (typeof modal._onClose === "function") {
+    modal._onClose();
+  }
   if (modal.id === "tc_modal") {
     modal.hidden = true;
   } else {
@@ -4971,6 +5108,38 @@ document.addEventListener("keydown", (event) => {
     if (modal) {
       removeModal(modal);
     }
+  }
+});
+
+// Keep keyboard focus inside whichever dialog is on top (Tab / Shift+Tab wrap).
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Tab") return;
+  const introOverlay = document.getElementById("intro_overlay");
+  const modal = document.querySelector(".token_settings_modal:not([hidden])")
+    || document.querySelector(".timetable_mobile_modal");
+  const container = modal || (introOverlay && !introOverlay.hidden ? introOverlay : null);
+  if (!container) return;
+
+  const focusable = Array.from(container.querySelectorAll(
+    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  )).filter((el) => el.getClientRects().length > 0);
+  if (focusable.length === 0) {
+    event.preventDefault();
+    container.focus();
+    return;
+  }
+
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  const active = document.activeElement;
+  if (event.shiftKey) {
+    if (active === first || !container.contains(active)) {
+      event.preventDefault();
+      last.focus();
+    }
+  } else if (active === last || !container.contains(active)) {
+    event.preventDefault();
+    first.focus();
   }
 });
 
@@ -5063,7 +5232,9 @@ function openSettingsMenu() {
   const header = document.createElement("div");
   header.className = "settings_header";
   const title = document.createElement("h2");
+  title.id = "settings_menu_title";
   title.textContent = t("settingsTitle");
+  modal.setAttribute("aria-labelledby", "settings_menu_title");
   const closeBtn = document.createElement("button");
   closeBtn.type = "button";
   closeBtn.className = "settings_header_close";
@@ -5195,7 +5366,9 @@ function openFeedbackForm() {
   content.className = "token_settings_content feedback_form";
 
   const title = document.createElement("h2");
+  title.id = "feedback_modal_title";
   title.textContent = t("feedbackTitle");
+  modal.setAttribute("aria-labelledby", "feedback_modal_title");
   content.appendChild(title);
 
   // Question 1: Star rating
@@ -5513,9 +5686,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   setInterval(updateTokenWarning, 60 * 60 * 1000);
 
   // Keep the timetable's current/next indicators in sync with the clock.
-  // Uses requestAnimationFrame so it pauses when the tab is hidden,
-  // and only runs during weekday school hours (7:40am – 3:30pm).
-  requestAnimationFrame(timetableClockLoop);
+  // Wakes once per minute only while the timetable view is visible.
+  syncTimetableClock();
 
   // Warning banner "Update" button
   const warningBtn = document.getElementById("token_warning_btn");
@@ -5536,11 +5708,13 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 // Initialize language toggle text and render all text
+document.documentElement.lang = currentLanguage === "vi" ? "vi" : "en";
 if (languageToggle) {
   languageToggle.textContent = currentLanguage === "vi" ? "VN" : "EN";
 }
 
 renderAll();
+updateDocumentTitle();
 
 // ── Restore Split View on Load ─────────────────────────────────
 if (splitViewEnabled) {
@@ -5551,7 +5725,18 @@ if (splitViewEnabled) {
 // ── Service Worker Registration ────────────────────────────────
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/static/sw.js').then(() => {
+    // Remove any legacy /static/-scoped worker before registering the root one.
+    if (navigator.serviceWorker.getRegistrations) {
+      navigator.serviceWorker.getRegistrations().then((registrations) => {
+        registrations.forEach((registration) => {
+          if (registration.scope.endsWith('/static/')) registration.unregister().catch(() => {});
+        });
+      }).catch(() => {});
+    }
+    navigator.serviceWorker.register(`/sw.js?v=${encodeURIComponent(APP_VERSION)}`, {
+      scope: '/',
+      updateViaCache: 'none',
+    }).then(() => {
       console.log('[VinFocus] Service worker registered');
     }).catch((err) => {
       console.log('[VinFocus] Service worker registration failed:', err);

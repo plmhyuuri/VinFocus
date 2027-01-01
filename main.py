@@ -28,7 +28,32 @@ from timetable import TimetableFetchError, get_timetable as fetch_vsc_timetable,
 
 load_dotenv()
 
-VINFOCUS_SCRIPT_VERSION = "1.10.2"
+VINFOCUS_SCRIPT_VERSION = "1.12.0"
+
+
+def compute_asset_version() -> str:
+    """Fingerprint front-end assets so deploys bust caches automatically."""
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    digest = hashlib.sha256()
+    for rel_path in (
+        "static/css/common.css",
+        "static/css/app.css",
+        "static/css/landing.css",
+        "static/js/theme-init.js",
+        "static/js/app.js",
+        "static/js/landing.js",
+        "static/sw.js",
+    ):
+        path = os.path.join(base_dir, rel_path)
+        try:
+            with open(path, "rb") as handle:
+                digest.update(handle.read())
+        except OSError:
+            digest.update(rel_path.encode("utf-8"))
+    return digest.hexdigest()[:10]
+
+
+ASSET_VERSION = compute_asset_version()
 
 # Configure logging
 logging.basicConfig(
@@ -48,7 +73,7 @@ class PrivacyFilter(logging.Filter):
 
 logger.addFilter(PrivacyFilter())
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder=None)
 
 Compress(app)
 
@@ -264,20 +289,43 @@ def cache_set(key: str, data: Any) -> None:
 @app.get("/")
 def landing():
     return no_store_response(
-        make_response(render_template("landing.html", version=VINFOCUS_SCRIPT_VERSION))
+        make_response(render_template(
+            "landing.html",
+            version=VINFOCUS_SCRIPT_VERSION,
+            asset_version=ASSET_VERSION,
+        ))
     )
 
 @app.get("/app")
 def app_page():
     return no_store_response(
-        make_response(render_template("app.html"))
+        make_response(render_template(
+            "app.html",
+            version=VINFOCUS_SCRIPT_VERSION,
+            asset_version=ASSET_VERSION,
+        ))
     )
 
-@app.get("/static/<path:filename>")
+@app.get("/sw.js")
+def service_worker():
+    response = make_response(send_from_directory("static", "sw.js"))
+    response.headers["Content-Type"] = "application/javascript; charset=utf-8"
+    response.headers["Service-Worker-Allowed"] = "/"
+    response.headers["Cache-Control"] = "no-cache, no-store, max-age=0"
+    return response
+
+@app.get("/static/<path:filename>", endpoint="static")
 def static_files(filename):
     response = make_response(send_from_directory("static", filename))
-    # Cache images and manifest files aggressively (1 year)
-    response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    if filename == "sw.js":
+        response.headers["Service-Worker-Allowed"] = "/"
+        response.headers["Cache-Control"] = "no-cache, no-store, max-age=0"
+    elif request.args.get("v"):
+        # Versioned URLs are safe to cache forever.
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    else:
+        # Unversioned requests must revalidate so stale assets never stick.
+        response.headers["Cache-Control"] = "no-cache, max-age=0, must-revalidate"
     return response
 
 @app.route("/sitemap.xml")

@@ -1,21 +1,13 @@
-const STATIC_CACHE = "vinfocus-static-v1";
-const API_CACHE = "vinfocus-api-v1";
-
-const STATIC_URLS = [
-  "/static/css/app.css",
-  "/static/css/landing.css",
-  "/static/css/common.css",
-  "/static/js/app.js",
-  "/static/js/landing.js",
-];
+// Service worker for VinFocus.
+// Version comes from the registration URL (`/sw.js?v=<asset version>`), so a
+// new deploy automatically gets fresh caches and removes old ones.
+const VERSION = new URL(self.location.href).searchParams.get("v") || "dev";
+const STATIC_CACHE = `vinfocus-static-${VERSION}`;
+const API_CACHE = `vinfocus-api-${VERSION}`;
+const API_TIMEOUT_MS = 5000;
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(STATIC_CACHE).then((cache) => {
-      return cache.addAll(STATIC_URLS);
-    })
-  );
-  self.skipWaiting();
+  event.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener("activate", (event) => {
@@ -24,15 +16,14 @@ self.addEventListener("activate", (event) => {
     caches.keys().then((names) => {
       return Promise.all(
         names
-          .filter((name) => !keepCaches.includes(name))
+          .filter((name) => name.startsWith("vinfocus-") && !keepCaches.includes(name))
           .map((name) => caches.delete(name))
       );
-    })
+    }).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
-async function networkFirstWithTimeout(request, timeoutMs = 5000) {
+async function networkFirstWithTimeout(request, timeoutMs = API_TIMEOUT_MS) {
   const timeoutPromise = new Promise((_, reject) =>
     setTimeout(() => reject(new Error("timeout")), timeoutMs)
   );
@@ -41,9 +32,7 @@ async function networkFirstWithTimeout(request, timeoutMs = 5000) {
     const response = await Promise.race([fetch(request), timeoutPromise]);
     if (response.ok) {
       const clone = response.clone();
-      caches.open(API_CACHE).then((cache) => {
-        cache.put(request, clone);
-      });
+      caches.open(API_CACHE).then((cache) => cache.put(request, clone));
     }
     return response;
   } catch (error) {
@@ -51,7 +40,6 @@ async function networkFirstWithTimeout(request, timeoutMs = 5000) {
     // A timeout means the network is slow but we still prefer the live response
     // over serving stale cached data to the user.
     if (error.message === "timeout") {
-      // Retry the network request without timeout as a last resort.
       try {
         const response = await fetch(request);
         if (response.ok) {
@@ -80,39 +68,38 @@ async function networkFirstWithTimeout(request, timeoutMs = 5000) {
   }
 }
 
-async function cacheFirstWithRefresh(request) {
-  const cached = await caches.match(request);
+// Static assets are served from the cache while a fresh copy updates the cache
+// in the background. CSS/JS URLs are versioned, so cached entries never go stale.
+async function staleWhileRevalidate(request) {
+  const cache = await caches.open(STATIC_CACHE);
+  const cached = await cache.match(request);
+  const network = fetch(request)
+    .then((response) => {
+      if (response.ok) cache.put(request, response.clone());
+      return response;
+    })
+    .catch(() => null);
+
   if (cached) {
-    fetch(request).then((response) => {
-      if (response.ok) {
-        caches.open(STATIC_CACHE).then((cache) => cache.put(request, response));
-      }
-    });
+    network.catch(() => {});
     return cached;
   }
-  const response = await fetch(request);
-  if (response.ok) {
-    const clone = response.clone();
-    caches.open(STATIC_CACHE).then((cache) => cache.put(request, clone));
-  }
-  return response;
+  const response = await network;
+  if (response) return response;
+  return new Response("", { status: 504, statusText: "Offline" });
 }
 
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+  if (event.request.method !== "GET") return;
 
   if (url.pathname.startsWith("/api/")) {
     event.respondWith(networkFirstWithTimeout(event.request));
     return;
   }
 
-  if (STATIC_URLS.includes(url.pathname)) {
-    event.respondWith(cacheFirstWithRefresh(event.request));
-    return;
-  }
-
   if (url.pathname.startsWith("/static/")) {
-    event.respondWith(cacheFirstWithRefresh(event.request));
-    return;
+    event.respondWith(staleWhileRevalidate(event.request));
   }
 });

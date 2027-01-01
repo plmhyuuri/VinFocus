@@ -18,10 +18,6 @@ button {
     outline: none;
 }
 
-* {
-    font-family: "JetBrainsMono Nerd Font" !important;
-}
-
 ::-webkit-scrollbar {
   display: none;
 }

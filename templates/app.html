@@ -6,6 +6,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta name="description" content="VinFocus - A personal information hub for Vinschool's Canvas LMS. Browse courses, weeks, and resources in a cleaner interface.">
         <meta name="theme-color" content="#0d0d0d">
+        <meta name="app-version" content="{{ asset_version }}">
         <link rel="icon" type="image/png" href="/static/images/favicon-96x96.png?v=1" sizes="96x96" />
         <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg?v=1" />
         <link rel="shortcut icon" href="/static/images/favicon.ico?v=1" />
@@ -25,10 +26,13 @@
         <meta name="twitter:image" content="https://vinfocus.onrender.com/static/images/landing.png">
 
         <title>VinFocus</title>
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/common.css') }}">
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+        <script src="{{ url_for('static', filename='js/theme-init.js', v=asset_version) }}"></script>
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/common.css', v=asset_version) }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css', v=asset_version) }}">
     </head>
     <body>
+        <a class="skip-link" href="#main_content_area">Skip to content</a>
+
         <!-- Token Expiry Warning Banner -->
         <div id="token_warning" class="token_warning" hidden>
             <span class="token_warning_text"></span>
@@ -36,57 +40,55 @@
             <button type="button" class="token_warning_dismiss" id="token_warning_dismiss" aria-label="Dismiss warning">✕</button>
         </div>
 
-        <!-- Top-left buttons (Terms + Settings) -->
-        <div class="top_left_buttons">
-            <button type="button" id="token_settings_btn" class="token_settings_btn" aria-label="Settings" title="Settings">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-settings-icon lucide-settings"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>
-            </button>
-            <button type="button" id="tc_btn" class="token_settings_btn" aria-label="Terms and Conditions" title="Terms and Conditions">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                    <polyline points="14 2 14 8 20 8"></polyline>
-                    <line x1="16" y1="13" x2="8" y2="13"></line>
-                    <line x1="16" y1="17" x2="8" y2="17"></line>
-                    <polyline points="10 9 9 9 8 9"></polyline>
-                </svg>
-            </button>
-        </div>
+        <!-- Sticky app bar: brand, view tabs, and utility controls -->
+        <header class="app_bar" id="app_bar">
+            <div class="app_bar_inner">
+                <a class="app_brand" href="/app" aria-label="VinFocus app">
+                    <img src="/static/images/logo.png" alt="" class="app_brand_logo">
+                    <span class="app_brand_text">VinFocus</span>
+                </a>
+                <nav class="app_nav" id="app_nav" role="tablist" aria-label="App views">
+                    <button type="button" id="tab_work" class="view_tab view_tab_active" data-view="work" role="tab" aria-selected="true" aria-controls="work_view" tabindex="0">Work</button>
+                    <button type="button" id="tab_timetable" class="view_tab" data-view="timetable" role="tab" aria-selected="false" aria-controls="timetable_view" tabindex="-1">Timetable</button>
+                    <button type="button" id="tab_resource" class="view_tab" data-view="resource" role="tab" aria-selected="false" aria-controls="resource_view" tabindex="-1">Resources</button>
+                    <button type="button" id="tab_about" class="view_tab" data-view="about" role="tab" aria-selected="false" aria-controls="about_view" tabindex="-1">About</button>
+                </nav>
+                <div class="app_bar_actions">
+                    <button type="button" id="language_toggle" class="language_toggle" aria-label="Toggle language">EN</button>
+                    <button type="button" id="theme_toggle" class="toolbar_btn" aria-label="Toggle theme">
+                        <svg class="theme_icon_sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="12" y1="1" x2="12" y2="3"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line>
+                            <line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>
+                        <svg class="theme_icon_moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    </button>
+                    <button type="button" id="tc_btn" class="token_settings_btn" aria-label="Terms and Conditions" title="Terms and Conditions">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                            <polyline points="10 9 9 9 8 9"></polyline>
+                        </svg>
+                    </button>
+                    <button type="button" id="token_settings_btn" class="token_settings_btn" aria-label="Settings" title="Settings">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-settings-icon lucide-settings"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
+            </div>
+        </header>
 
-        <!-- Top-right toolbar (language + theme) -->
-        <div class="toolbar">
-            <button type="button" id="language_toggle" class="language_toggle" aria-label="Toggle language">EN</button>
-
-            <button type="button" id="theme_toggle" class="toolbar_btn" aria-label="Toggle theme">
-                <svg class="theme_icon_sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="5"></circle>
-                    <line x1="12" y1="1" x2="12" y2="3"></line>
-                    <line x1="12" y1="21" x2="12" y2="23"></line>
-                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                    <line x1="1" y1="12" x2="3" y2="12"></line>
-                    <line x1="21" y1="12" x2="23" y2="12"></line>
-                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                </svg>
-                <svg class="theme_icon_moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                </svg>
-            </button>
-        </div>
-
-        <div class="card">
-            <h1>VinFocus</h1>
-            <p id="tagline" class="tagline">Vinschool LMS information hub — browse courses, weeks, and resources.</p>
-            <nav class="app_nav" aria-label="App views">
-                <button type="button" class="view_tab view_tab_active" data-view="work">Work</button>
-                <button type="button" class="view_tab" data-view="timetable">Timetable</button>
-                <button type="button" class="view_tab" data-view="resource">Resources</button>
-                <button type="button" class="view_tab" data-view="about">About</button>
-            </nav>
-        </div>
-
-        <div class="app_view_container">
-            <main id="about_view" class="app_view">
+        <div class="app_view_container" id="main_content_area" tabindex="-1">
+            <main id="about_view" class="app_view" role="tabpanel" aria-labelledby="tab_about" tabindex="0">
                 <div class="card about_container">
                     <h2 id="about_title">About VinFocus</h2>
 
@@ -144,8 +146,8 @@
                                 <table>
                                     <thead>
                                         <tr>
-                                            <th>Keys</th>
-                                            <th>Function</th>
+                                            <th id="about_keys_header">Keys</th>
+                                            <th id="about_function_header">Function</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -191,44 +193,47 @@
                 </div>
             </main>
 
-            <main id="work_view" class="app_view app_view_active">
+            <main id="work_view" class="app_view app_view_active" role="tabpanel" aria-labelledby="tab_work" tabindex="0">
             <div class="card hub_container" id="main_content">
                 <div class="hub_header">
-                    <div class="input-wrapper">
-                        <button type="button" class="icon" aria-label="Focus search">
-                            <svg
-                                width="25px"
-                                height="25px"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                xmlns="http://www.w3.org/2000/svg"
-                            >
-                                <path
-                                    d="M11.5 21C16.7467 21 21 16.7467 21 11.5C21 6.25329 16.7467 2 11.5 2C6.25329 2 2 6.25329 2 11.5C2 16.7467 6.25329 21 11.5 21Z"
-                                    stroke="currentColor"
-                                    stroke-width="1.5"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                ></path>
-                                <path
-                                    d="M22 22L20 20"
-                                    stroke="currentColor"
-                                    stroke-width="1.5"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                ></path>
-                            </svg>
-                        </button>
-                        <input id="search_input" type="search" class="input" placeholder="Search items">
-                    </div>
-
-                    <div class="hub_title_section">
-                        <h2 id="hub_title">Browse</h2>
+                    <div class="hub_search_group">
+                        <div class="input-wrapper">
+                            <button type="button" class="icon" aria-label="Focus search">
+                                <svg
+                                    width="25px"
+                                    height="25px"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                >
+                                    <path
+                                        d="M11.5 21C16.7467 21 21 16.7467 21 11.5C21 6.25329 16.7467 2 11.5 2C6.25329 2 2 6.25329 2 11.5C2 16.7467 6.25329 21 11.5 21Z"
+                                        stroke="currentColor"
+                                        stroke-width="1.5"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    ></path>
+                                    <path
+                                        d="M22 22L20 20"
+                                        stroke="currentColor"
+                                        stroke-width="1.5"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    ></path>
+                                </svg>
+                            </button>
+                            <input id="search_input" type="search" class="input" placeholder="Search items">
+                            <button type="button" id="search_clear" class="search_clear_btn" aria-label="Clear search" title="Clear search" hidden>✕</button>
+                        </div>
                         <div class="subject_label_actions" id="subject_label_actions">
                             <button id="subject_label_edit_btn" type="button" class="subject_label_edit_btn" aria-label="Edit subject labels" title="Edit subject labels">
                                 <img src="/static/images/edit_icon.png" alt="" class="edit_icon">
                             </button>
                         </div>
+                    </div>
+
+                    <div class="hub_title_section">
+                        <h2 id="hub_title">Browse</h2>
                     </div>
 
                     <div class="filter_toggles">
@@ -245,19 +250,21 @@
 
                 <div class="hub_content">
                     <div class="work_content">
-                        <div id="course_pills" class="course_pills"></div>
+                        <div class="work_toolbar">
+                            <div id="course_pills" class="course_pills"></div>
+
+                            <div class="week_nav" role="group" aria-label="Week navigation">
+                                <button id="prev_week" type="button" class="week_nav_btn" aria-label="Previous week">
+                                    ←
+                                </button>
+                                <span id="week_label" class="week_label">Week <input id="week_input" type="number" class="week_input_inline" aria-label="Week number" placeholder="—" min="0" step="1"></span>
+                                <button id="next_week" type="button" class="week_nav_btn" aria-label="Next week">
+                                    →
+                                </button>
+                            </div>
+                        </div>
 
                         <div id="item_list"></div>
-
-                        <div class="week_nav">
-                            <button id="prev_week" type="button" class="week_nav_btn" aria-label="Previous week">
-                                ←
-                            </button>
-                            <span id="week_label" class="week_label">Week <input id="week_input" type="number" class="week_input_inline" placeholder="—" min="0" step="1"></span>
-                            <button id="next_week" type="button" class="week_nav_btn" aria-label="Next week">
-                                →
-                            </button>
-                        </div>
                     </div>
 
                     <div class="overview_sidebar">
@@ -325,7 +332,7 @@
             </div>
             </main>
 
-            <main id="timetable_view" class="app_view">
+            <main id="timetable_view" class="app_view" role="tabpanel" aria-labelledby="tab_timetable" tabindex="0">
             <div class="card timetable_container">
                 <div class="timetable_header">
                     <div class="timetable_header_left">
@@ -367,7 +374,7 @@
             </div>
             </main>
 
-            <main id="resource_view" class="app_view">
+            <main id="resource_view" class="app_view" role="tabpanel" aria-labelledby="tab_resource" tabindex="0">
                 <div class="card resource_container">
                     <header class="resource_header">
                         <h2 id="resource_title">Community Resources</h2>
@@ -438,7 +445,7 @@
         </div>
 
         <!-- Terms and Conditions Modal -->
-        <div id="tc_modal" class="token_settings_modal" role="dialog" aria-modal="true" tabindex="-1" hidden>
+        <div id="tc_modal" class="token_settings_modal" role="dialog" aria-modal="true" aria-labelledby="tc_title" tabindex="-1" hidden>
             <div class="token_settings_content tc_content">
                 <div class="tc_header_sticky">
                     <h2 id="tc_title"></h2>
@@ -448,7 +455,7 @@
         </div>
 
         <!-- Settings Menu Modal (hidden, used as template) -->
-        <div id="settings_menu_modal" role="dialog" aria-modal="true" tabindex="-1" hidden>
+        <div id="settings_menu_modal" role="dialog" aria-modal="true" aria-labelledby="settings_title" tabindex="-1" hidden>
             <div class="token_settings_content">
                 <h2 id="settings_title"></h2>
                 <button class="settings_menu_option" id="settings_api_option">
@@ -472,7 +479,7 @@
         </div>
 
         <!-- Feedback Modal (hidden, used as template) -->
-        <div id="feedback_modal" role="dialog" aria-modal="true" tabindex="-1" hidden>
+        <div id="feedback_modal" role="dialog" aria-modal="true" aria-labelledby="feedback_title" tabindex="-1" hidden>
             <div class="token_settings_content feedback_form">
                 <h2 id="feedback_title"></h2>
                 <p class="feedback_question" id="feedback_rating_label"></p>
@@ -489,7 +496,7 @@
         </div>
 
         <!-- Setup Overlay (first-run wizard) -->
-        <div id="intro_overlay" class="intro_overlay" hidden>
+        <div id="intro_overlay" class="intro_overlay" role="dialog" aria-modal="true" aria-labelledby="intro_title" hidden>
             <div class="intro_card">
                 <div class="intro_header">
                     <h1 class="intro_title" id="intro_title"></h1>
@@ -509,6 +516,6 @@
             <p id="footer_copyright">© 2026 VinFocus</p>
         </footer>
 
-        <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/app.js', v=asset_version) }}"></script>
     </body>
 </html>
